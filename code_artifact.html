@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计算机网络：电子邮件系统工作原理示意图 (408 核心考点)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 0.45; }
+      100% { transform: scale(0.95); opacity: 0.9; }
+    }
+    .packet-glow {
+      animation: pulseRing 1.4s infinite ease-in-out;
+      transform-origin: center;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 md:p-8 bg-[#F8FAFC]">
+
+  <!-- 主卡片容器 -->
+  <div class="w-full max-w-[1220px] bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_8px_30px_rgb(15,23,42,0.04)] overflow-hidden">
+    
+    <!-- 顶部控制与标题栏 -->
+    <div class="px-5 sm:px-8 py-5 border-b border-[#E2E8F0] bg-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">
+            408 计算机网络 · 第 6.4 节
+          </span>
+          <span class="text-xs font-medium text-[#64748B]">应用层核心架构</span>
+        </div>
+        <h1 class="mt-1.5 text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A]">
+          计算机网络：电子邮件系统工作原理示意图
+        </h1>
+        <p class="mt-1 text-xs sm:text-sm text-[#475569]">
+          SMTP (推模式 Push) · POP3 / IMAP (拉模式 Pull) · MIME 编码扩充与端到端架构
+        </p>
+      </div>
+
+      <!-- 右上角交互按钮组 -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button id="btn-play" onclick="toggleAnimation()"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-[#F1F5F9] hover:bg-[#E2E8F0] active:scale-[0.99] transition border border-[#CBD5E1] cursor-pointer">
+          <svg id="icon-play" class="w-4 h-4 text-[#2563EB]" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+          </svg>
+          <span id="btn-play-text">播放投递动画</span>
+        </button>
+
+        <button id="btn-reset" onclick="resetAnimation()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#475569] bg-white hover:bg-[#F8FAFC] active:scale-[0.99] transition border border-[#E2E8F0] cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>重置</span>
+        </button>
+
+        <button id="btn-export" onclick="exportHighResPNG()"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.99] transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="btn-export-text">导出 2x 高清 PNG 图片</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 实时动画步骤状态条 -->
+    <div id="status-bar" class="px-5 sm:px-8 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-[#94A3B8] transition-colors"></span>
+        <span id="status-text" class="font-medium text-[#334155]">
+          静态全景视图：展示三段式 TCP 连接（两次 SMTP 推送 + 一次 POP3/IMAP 拉取）与底层核心机制。
+        </span>
+      </div>
+      <span id="status-step-badge" class="hidden sm:inline-block mono text-xs font-semibold px-2.5 py-0.5 rounded bg-white border border-[#E2E8F0] text-[#475569]">
+        READY
+      </span>
+    </div>
+
+    <!-- SVG 核心原理架构图区域 -->
+    <div class="w-full overflow-x-auto bg-white p-2 sm:p-4">
+      <svg id="architecture-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" class="w-full h-auto min-w-[820px] block select-none">
+        <defs>
+          <!-- 箭头标记定义：Tech Blue (SMTP Push) -->
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563EB" />
+          </marker>
+          <!-- 箭头标记定义：Emerald Teal (POP3/IMAP Pull) -->
+          <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669" />
+          </marker>
+          <!-- 柔和卡片阴影 -->
+          <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="110%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.04" />
+          </filter>
+        </defs>
+
+        <!-- 纯白导出背景底板 -->
+        <rect x="0" y="0" width="1160" height="660" fill="#FFFFFF" />
+
+        <!-- ==================== 顶部图例与阶段横幅 ==================== -->
+        <g id="top-legend">
+          <!-- 图例框 -->
+          <rect x="30" y="20" width="1100" height="44" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+          
+          <text x="52" y="47" font-size="13" font-weight="700" fill="#0F172A">协议图例：</text>
+          
+          <!-- 推模式图例 -->
+          <line x1="132" y1="42" x2="176" y2="42" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrow-blue)" />
+          <text x="188" y="47" font-size="12.5" font-weight="600" fill="#2563EB">SMTP 推模式 (Push · TCP 端口 25)</text>
+
+          <!-- 拉模式图例 -->
+          <line x1="435" y1="42" x2="479" y2="42" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-teal)" />
+          <text x="491" y="47" font-size="12.5" font-weight="600" fill="#059669">POP3 / IMAP 拉模式 (Pull · TCP 端口 110 / 143)</text>
+
+          <!-- 状态标识 -->
+          <rect x="820" y="30" width="292" height="24" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+          <text x="966" y="46" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">传输层统一基于可靠 TCP · 三者均为有状态协议</text>
+        </g>
+
+        <!-- ==================== 中央主干网络分隔虚线 (Internet / DNS MX) ==================== -->
+        <g id="internet-backbone">
+          <line x1="600" y1="84" x2="600" y2="405" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 5" />
+          <rect x="524" y="84" width="152" height="42" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="600" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Internet 因特网骨干</text>
+          <text x="600" y="118" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2563EB">DNS 查询 MX 记录定位目标</text>
+        </g>
+
+        <!-- ==================== 节点 1：发件人用户代理 (Sender UA) ==================== -->
+        <g id="node-sender-ua" filter="url(#card-shadow)">
+          <rect x="30" y="165" width="190" height="175" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
+          <!-- 顶部标题栏 -->
+          <path d="M 30 177 Q 30 165 42 165 L 208 165 Q 220 165 220 177 L 220 205 L 30 205 Z" fill="#EFF6FF" />
+          <line x1="30" y1="205" x2="220" y2="205" stroke="#BFDBFE" stroke-width="1.2" />
+          <text x="125" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">发件人用户代理 (UA)</text>
+          
+          <!-- 内部说明 -->
+          <text x="125" y="227" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">邮件客户端软件</text>
+          <text x="125" y="245" text-anchor="middle" font-size="11" fill="#64748B">Foxmail / Outlook / Apple Mail</text>
+          
+          <!-- MIME 编码标注框 -->
+          <rect x="44" y="260" width="162" height="64" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="125" y="279" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563EB">MIME 预编码封装</text>
+          <text x="125" y="296" text-anchor="middle" font-size="10.5" fill="#334155">非 ASCII 文本 / 二进制附件</text>
+          <text x="125" y="312" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F172A">转换为纯 7-bit ASCII 码</text>
+        </g>
+
+        <!-- ==================== 节点 2：发件人邮件服务器 (Sender Mail Server) ==================== -->
+        <g id="node-sender-server" filter="url(#card-shadow)">
+          <rect x="330" y="135" width="210" height="235" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+          <!-- 标题头 -->
+          <path d="M 330 149 Q 330 135 344 135 L 526 135 Q 540 135 540 149 L 540 177 L 330 177 Z" fill="#F1F5F9" />
+          <line x1="330" y1="177" x2="540" y2="177" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="435" y="161" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">发件人邮件服务器</text>
+
+          <!-- 子模块 1：发送队列 -->
+          <rect id="box-sender-queue" x="348" y="192" width="174" height="82" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" />
+          <text x="435" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#2563EB">发送队列 (Message Queue)</text>
+          <text x="435" y="234" text-anchor="middle" font-size="11" fill="#334155">暂存待投递的出站邮件</text>
+          <text x="435" y="251" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E40AF">后台 SMTP 客户进程定期扫描</text>
+          <text x="435" y="266" text-anchor="middle" font-size="10" fill="#475569">(若目标离线则间隔重传)</text>
+
+          <!-- 子模块 2：本地用户邮箱 -->
+          <rect x="348" y="286" width="174" height="68" rx="9" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2" />
+          <text x="435" y="310" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">发件人邮箱 (Mailbox)</text>
+          <text x="435" y="328" text-anchor="middle" font-size="10.5" fill="#64748B">存放发件人自己收到的邮件</text>
+          <text x="435" y="343" text-anchor="middle" font-size="10" fill="#64748B">(兼具 SMTP 客户与服务器双重身份)</text>
+        </g>
+
+        <!-- ==================== 节点 3：收件人邮件服务器 (Recipient Mail Server) ==================== -->
+        <g id="node-recipient-server" filter="url(#card-shadow)">
+          <rect x="660" y="135" width="210" height="235" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+          <!-- 标题头 -->
+          <path d="M 660 149 Q 660 135 674 135 L 856 135 Q 870 135 870 149 L 870 177 L 660 177 Z" fill="#F1F5F9" />
+          <line x1="660" y1="177" x2="870" y2="177" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="765" y="161" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">收件人邮件服务器</text>
+
+          <!-- 子模块 1：发送队列 -->
+          <rect x="678" y="192" width="174" height="64" rx="9" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2" />
+          <text x="765" y="216" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">发送队列 (Message Queue)</text>
+          <text x="765" y="235" text-anchor="middle" font-size="10.5" fill="#64748B">用于收件人对外回信时缓存</text>
+
+          <!-- 子模块 2：收件人邮箱 (目标存储) -->
+          <rect id="box-recipient-mailbox" x="678" y="268" width="174" height="86" rx="9" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" />
+          <text x="765" y="291" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">收件人邮箱 (User Mailbox)</text>
+          <text x="765" y="311" text-anchor="middle" font-size="11" fill="#065F46">按用户名隔离的持久化存储区</text>
+          <text x="765" y="328" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">永久驻留运行，随时接收投递</text>
+          <text x="765" y="344" text-anchor="middle" font-size="10" fill="#475569">等待收件人主动发起拉取</text>
+        </g>
+
+        <!-- ==================== 节点 4：收件人用户代理 (Recipient UA) ==================== -->
+        <g id="node-recipient-ua" filter="url(#card-shadow)">
+          <rect x="970" y="165" width="160" height="175" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" />
+          <!-- 顶部标题栏 -->
+          <path d="M 970 177 Q 970 165 982 165 L 1118 165 Q 1130 165 1130 177 L 1130 205 L 970 205 Z" fill="#ECFDF5" />
+          <line x1="970" y1="205" x2="1130" y2="205" stroke="#A7F3D0" stroke-width="1.2" />
+          <text x="1050" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">收件人用户代理</text>
+          
+          <text x="1050" y="227" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">读取客户端 (UA)</text>
+          <text x="1050" y="245" text-anchor="middle" font-size="11" fill="#64748B">主动发起连接拉取邮件</text>
+
+          <!-- MIME 解码标注框 -->
+          <rect x="982" y="260" width="136" height="64" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="1050" y="279" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">MIME 逆向解码</text>
+          <text x="1050" y="296" text-anchor="middle" font-size="10.5" fill="#334155">依据 Content-Type 还原</text>
+          <text x="1050" y="312" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F172A">中文排版与二进制附件</text>
+        </g>
+
+        <!-- ==================== 连接链路与独立留白标注 ==================== -->
+
+        <!-- 链路 ①：Sender UA -> Sender Mail Server (发送队列) -->
+        <g id="link-step-1">
+          <!-- 箭头线 -->
+          <path id="path-step-1" d="M 220 233 L 342 233" fill="none" stroke="#2563EB" stroke-width="2.8" marker-end="url(#arrow-blue)" />
+          
+          <!-- 上方独立标注卡片 (无任何遮挡) -->
+          <rect x="226" y="166" width="98" height="54" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" />
+          <text x="275" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB">① SMTP (推)</text>
+          <text x="275" y="200" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">TCP 端口 25</text>
+          <text x="275" y="214" text-anchor="middle" font-size="9.5" fill="#475569">Push 进发送队列</text>
+
+          <!-- 下方时延标注 -->
+          <text x="275" y="253" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">建立连接 ≈ 1 RTT</text>
+        </g>
+
+        <!-- 链路 ②：Sender Mail Server (发送队列) -> Recipient Mail Server (收件人邮箱) -->
+        <g id="link-step-2">
+          <!-- 阶梯折线路径：从发送队列右侧 (522, 233) 经中间 (600) 折向收件人邮箱左侧 (672, 311) -->
+          <path id="path-step-2" d="M 522 233 L 600 233 L 600 311 L 672 311" fill="none" stroke="#2563EB" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow-blue)" />
+          
+          <!-- 独立标注卡片放在右下空旷区域 (x=548, y=332)，完全避开线条 -->
+          <rect x="546" y="332" width="108" height="58" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" />
+          <text x="600" y="350" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB">② SMTP (推)</text>
+          <text x="600" y="366" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">TCP 端口 25</text>
+          <text x="600" y="381" text-anchor="middle" font-size="9.5" fill="#475569">服务器间直接投递</text>
+        </g>
+
+        <!-- 链路 ③：Recipient Mail Server (收件人邮箱) -> Recipient UA -->
+        <g id="link-step-3">
+          <!-- 折线路径：从收件人邮箱右侧 (852, 311) 连接到收件人 UA 左侧 (964, 260) -->
+          <path id="path-step-3" d="M 852 311 L 910 311 L 910 260 L 964 260" fill="none" stroke="#059669" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arrow-teal)" />
+          
+          <!-- 独立标注卡片放在上方留白区 (x=874, y=166) -->
+          <rect x="874" y="166" width="92" height="74" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" />
+          <text x="920" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">③ 拉取 (Pull)</text>
+          <text x="920" y="201" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">POP3 / IMAP</text>
+          <text x="920" y="217" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">TCP 110 / 143</text>
+          <text x="920" y="232" text-anchor="middle" font-size="9.5" fill="#475569">UA 主动请求读取</text>
+        </g>
+
+        <!-- ==================== 底部 408 核心考点与公式总结栏 ==================== -->
+        <g id="bottom-summary">
+          <!-- 分隔线 -->
+          <line x1="30" y1="414" x2="1130" y2="414" stroke="#E2E8F0" stroke-width="1.5" />
+
+          <!-- 卡片 1：推/拉分离设计哲学 -->
+          <rect x="30" y="432" width="352" height="204" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.4" />
+          <rect x="46" y="446" width="8" height="18" rx="3" fill="#2563EB" />
+          <text x="62" y="460" font-size="14" font-weight="700" fill="#0F172A">1. 为什么必须采用“推 / 拉分离”架构？</text>
+          
+          <text x="46" y="486" font-size="12" font-weight="600" fill="#334155">● 发送队列缓冲（异步解耦）：</text>
+          <text x="58" y="505" font-size="11.5" fill="#475569">若发件人 UA 直接连收件服务器，一旦对方网络拥塞或</text>
+          <text x="58" y="522" font-size="11.5" fill="#475569">宕机，用户只能死等。引入发送队列后由服务器后台自动重试。</text>
+
+          <text x="46" y="548" font-size="12" font-weight="600" fill="#334155">● 收件人无需 24 小时开机：</text>
+          <text x="58" y="567" font-size="11.5" fill="#475569">邮件先“推”入全天候运行的收件服务器邮箱；收件人</text>
+          <text x="58" y="584" font-size="11.5" fill="#475569">随时上线后通过 POP3（下载即删）或 IMAP（云端同步）</text>
+          <text x="58" y="601" font-size="11.5" fill="#475569">主动“拉”取到本地阅读。</text>
+
+          <!-- 卡片 2：MIME 扩充与 Base64 编码计算 -->
+          <rect x="404" y="432" width="352" height="204" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.4" />
+          <rect x="420" y="446" width="8" height="18" rx="3" fill="#0F172A" />
+          <text x="436" y="460" font-size="14" font-weight="700" fill="#0F172A">2. MIME 扩充与 Base64 编码公式</text>
+
+          <text x="420" y="486" font-size="12" font-weight="600" fill="#334155">● 突破 SMTP 的 7-bit ASCII 限制：</text>
+          <text x="432" y="505" font-size="11.5" fill="#475569">MIME 不改动底层 SMTP，而是通过新增首部字段</text>
+          <text x="432" y="522" font-size="11.5" fill="#475569">（Content-Type、Content-Transfer-Encoding）声明格式。</text>
+
+          <!-- 公式高亮框 -->
+          <rect x="420" y="536" width="320" height="84" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="432" y="556" font-size="11.5" font-weight="700" fill="#2563EB">Base64 编码规则（每 3 Byte → 4 个 ASCII 字符）：</text>
+          <text x="432" y="578" font-size="12" font-weight="700" fill="#0F172A">编码后长度 L = ⌈ N / 3 ⌉ × 4 ≈ 1.33 N</text>
+          <text x="432" y="598" font-size="11" fill="#475569">空间开销膨胀率 = (4 - 3) / 3 ≈ +33.3%（408 高频计算）</text>
+
+          <!-- 卡片 3：协议状态特性与 Webmail 考点 -->
+          <rect x="778" y="432" width="352" height="204" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.4" />
+          <rect x="794" y="446" width="8" height="18" rx="3" fill="#059669" />
+          <text x="810" y="460" font-size="14" font-weight="700" fill="#0F172A">3. 会话状态与 Webmail 浏览器变体</text>
+
+          <text x="794" y="486" font-size="12" font-weight="600" fill="#334155">● 均属于有状态（Stateful）协议：</text>
+          <text x="806" y="505" font-size="11.5" fill="#475569">SMTP（HELO/MAIL/RCPT/DATA 阶段）、POP3 与 IMAP</text>
+          <text x="806" y="522" font-size="11.5" fill="#475569">在连接期间均需在服务器内存中维护当前会话上下文。</text>
+
+          <text x="794" y="548" font-size="12" font-weight="600" fill="#059669">● 万维网电子邮件（Webmail）协议替换：</text>
+          <text x="806" y="567" font-size="11.5" fill="#475569">若使用浏览器（如 QQ/163 网页版）收发邮件：</text>
+          <text x="806" y="585" font-size="11.5" font-weight="600" fill="#0F172A">步骤 ① 与 ③ 替换为 HTTP / HTTPS（端口 80 / 443）</text>
+          <text x="806" y="603" font-size="11.5" font-weight="600" fill="#2563EB">步骤 ② 服务器之间仍严格使用 SMTP（端口 25）</text>
+        </g>
+
+        <!-- ==================== 动态演示数据包图层 (默认隐藏，播放动画时显示) ==================== -->
+        <g id="anim-layer" style="display: none;">
+          <!-- 高亮路径覆盖层 -->
+          <path id="anim-highlight-path" d="" fill="none" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+          
+          <!-- 移动的数据封包徽章 -->
+          <g id="anim-packet" transform="translate(220, 233)">
+            <circle cx="0" cy="0" r="18" fill="#2563EB" opacity="0.2" class="packet-glow" />
+            <rect x="-24" y="-14" width="48" height="28" rx="7" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" />
+            <!-- 信封图标矢量线 -->
+            <path d="M -12 -6 L 0 2 L 12 -6 M -12 -6 L 12 -6 L 12 6 L -12 6 Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" />
+          </g>
+        </g>
+
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 交互动画控制逻辑 ====================
+    let animFrameId = null;
+    let isPlaying = false;
+    let isPaused = false;
+    let startTime = null;
+    let pausedElapsed = 0;
+
+    // 动画总时长：9000ms (分 4 个逻辑阶段)
+    const TOTAL_DURATION = 9500;
+
+    const animLayer = document.getElementById('anim-layer');
+    const animPacket = document.getElementById('anim-packet');
+    const animHighlightPath = document.getElementById('anim-highlight-path');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const statusBadge = document.getElementById('status-step-badge');
+    const btnPlayText = document.getElementById('btn-play-text');
+    const iconPlay = document.getElementById('icon-play');
+
+    function setPacketAppearance(color, x, y) {
+      const circle = animPacket.querySelector('circle');
+      const rect = animPacket.querySelector('rect');
+      circle.setAttribute('fill', color);
+      rect.setAttribute('fill', color);
+      animPacket.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+    }
+
+    function updateAnimationFrame(timestamp) {
+      if (!startTime) startTime = timestamp - pausedElapsed;
+      const elapsed = timestamp - startTime;
+
+      if (elapsed >= TOTAL_DURATION) {
+        // 动画演示完成
+        isPlaying = false;
+        isPaused = false;
+        pausedElapsed = 0;
+        startTime = null;
+        btnPlayText.textContent = '重新播放动画';
+        iconPlay.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#059669]';
+        statusBadge.textContent = 'COMPLETED';
+        statusText.textContent = '投递完成！收件人 UA 已通过 POP3/IMAP 拉取邮件并完成 MIME 逆向解码。';
+        setPacketAppearance('#059669', 964, 260);
+        return;
+      }
+
+      animLayer.style.display = 'block';
+
+      if (elapsed < 2200) {
+        // 阶段 1 (0 ~ 2.2s): Sender UA -> Sender Queue (SMTP Push)
+        const t = elapsed / 2200;
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const x = 220 + (342 - 220) * ease;
+        const y = 233;
+        setPacketAppearance('#2563EB', x, y);
+        animHighlightPath.setAttribute('d', 'M 220 233 L 342 233');
+        animHighlightPath.setAttribute('stroke', '#2563EB');
+
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#2563EB] animate-ping';
+        statusBadge.textContent = 'STEP 1 · SMTP PUSH';
+        statusText.textContent = '阶段 ①：发件人 UA 经 MIME 封装为 7-bit ASCII，通过 SMTP (TCP 端口 25) 推送至发件服务器发送队列。';
+
+      } else if (elapsed < 3600) {
+        // 阶段 2 (2.2s ~ 3.6s): 发送队列缓冲 + DNS 查询 MX 记录
+        setPacketAppearance('#2563EB', 435, 233);
+        animHighlightPath.setAttribute('d', 'M 522 233 L 600 233');
+        animHighlightPath.setAttribute('stroke', '#2563EB');
+
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#2563EB]';
+        statusBadge.textContent = 'DNS MX LOOKUP';
+        statusText.textContent = '队列调度：发件服务器后台 SMTP 客户进程扫描队列，查询 DNS MX 记录定位收件服务器 IP。';
+
+      } else if (elapsed < 6600) {
+        // 阶段 3 (3.6s ~ 6.6s): Sender Queue -> Recipient Mailbox (SMTP Push across Internet)
+        const t = (elapsed - 3600) / 3000;
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        // 分三段折线插值: (522,233) -> (600,233) -> (600,311) -> (672,311)
+        let x, y;
+        if (ease < 0.34) {
+          const sub = ease / 0.34;
+          x = 522 + (600 - 522) * sub;
+          y = 233;
+        } else if (ease < 0.68) {
+          const sub = (ease - 0.34) / 0.34;
+          x = 600;
+          y = 233 + (311 - 233) * sub;
+        } else {
+          const sub = (ease - 0.68) / 0.32;
+          x = 600 + (672 - 600) * sub;
+          y = 311;
+        }
+        setPacketAppearance('#2563EB', x, y);
+        animHighlightPath.setAttribute('d', 'M 522 233 L 600 233 L 600 311 L 672 311');
+        animHighlightPath.setAttribute('stroke', '#2563EB');
+
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#2563EB] animate-ping';
+        statusBadge.textContent = 'STEP 2 · SMTP PUSH';
+        statusText.textContent = '阶段 ②：发件服务器作为 SMTP 客户端，直接向收件服务器 (TCP 端口 25) 发起连接并将邮件推入收件人邮箱。';
+
+      } else {
+        // 阶段 4 (6.6s ~ 9.5s): Recipient Mailbox -> Recipient UA (POP3 / IMAP Pull)
+        const t = (elapsed - 6600) / 2900;
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        // 分三段折线插值: (852,311) -> (910,311) -> (910,260) -> (964,260)
+        let x, y;
+        if (ease < 0.35) {
+          const sub = ease / 0.35;
+          x = 852 + (910 - 852) * sub;
+          y = 311;
+        } else if (ease < 0.65) {
+          const sub = (ease - 0.35) / 0.30;
+          x = 910;
+          y = 311 + (260 - 311) * sub;
+        } else {
+          const sub = (ease - 0.65) / 0.35;
+          x = 910 + (964 - 910) * sub;
+          y = 260;
+        }
+        setPacketAppearance('#059669', x, y);
+        animHighlightPath.setAttribute('d', 'M 852 311 L 910 311 L 910 260 L 964 260');
+        animHighlightPath.setAttribute('stroke', '#059669');
+
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#059669] animate-ping';
+        statusBadge.textContent = 'STEP 3 · POP3 / IMAP PULL';
+        statusText.textContent = '阶段 ③：收件人上线，客户端通过 POP3 (110) 或 IMAP (143) 主动向服务器发起 TCP 连接，将邮件拉取至本地。';
+      }
+
+      animFrameId = requestAnimationFrame(updateAnimationFrame);
+    }
+
+    function toggleAnimation() {
+      if (isPlaying) {
+        // 暂停
+        cancelAnimationFrame(animFrameId);
+        isPlaying = false;
+        isPaused = true;
+        pausedElapsed = performance.now() - startTime;
+        btnPlayText.textContent = '继续播放';
+        iconPlay.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#F59E0B]';
+      } else {
+        // 开始或继续
+        isPlaying = true;
+        if (!isPaused) {
+          pausedElapsed = 0;
+          startTime = null;
+        } else {
+          startTime = null;
+        }
+        isPaused = false;
+        btnPlayText.textContent = '暂停演示';
+        iconPlay.innerHTML = '<path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />';
+        animFrameId = requestAnimationFrame(updateAnimationFrame);
+      }
+    }
+
+    function resetAnimation() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      isPlaying = false;
+      isPaused = false;
+      startTime = null;
+      pausedElapsed = 0;
+      animLayer.style.display = 'none';
+      btnPlayText.textContent = '播放投递动画';
+      iconPlay.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />';
+      statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#94A3B8]';
+      statusBadge.textContent = 'READY';
+      statusText.textContent = '静态全景视图：展示三段式 TCP 连接（两次 SMTP 推送 + 一次 POP3/IMAP 拉取）与底层核心机制。';
+    }
+
+    // ==================== 导出 2x 高清 PNG 图片 ====================
+    function exportHighResPNG() {
+      const svgElement = document.getElementById('architecture-svg');
+      const btnExportText = document.getElementById('btn-export-text');
+      const originalText = btnExportText.textContent;
+      btnExportText.textContent = '正在生成高清图...';
+
+      // 克隆 SVG 以确保导出时处于干净的静态完整视图（隐藏动态光晕）
+      const clonedSvg = svgElement.cloneNode(true);
+      const clonedAnimLayer = clonedSvg.getElementById('anim-layer');
+      if (clonedAnimLayer) {
+        clonedAnimLayer.remove();
+      }
+
+      // 显式设置宽高与全局字体内联样式，保证在 Canvas 栅格化时不丢失中英文字体
+      const width = 1160;
+      const height = 660;
+      const scale = 2; // 2x 高清倍率 (2320 x 1320)
+
+      clonedSvg.setAttribute('width', width);
+      clonedSvg.setAttribute('height', height);
+      const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      styleEl.textContent = `
+        text {
+          font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+      `;
+      clonedSvg.insertBefore(styleEl, clonedSvg.firstChild);
+
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(clonedSvg);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext('2d');
+
+        // 填充纯白底色并按 2x 缩放绘制
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob(function (blob) {
+          const downloadLink = document.createElement('a');
+          downloadLink.href = URL.createObjectURL(blob);
+          downloadLink.download = '计算机网络_电子邮件系统原理图_2x.png';
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+
+          btnExportText.textContent = '已导出 2x PNG！';
+          setTimeout(() => {
+            btnExportText.textContent = originalText;
+          }, 2200);
+        }, 'image/png');
+      };
+
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        btnExportText.textContent = '导出失败，请重试';
+        setTimeout(() => {
+          btnExportText.textContent = originalText;
+        }, 2000);
+      };
+
+      img.src = url;
+    }
+  </script>
+</body>
+</html>
