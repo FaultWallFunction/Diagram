@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>408 & 学习原理图库 | Diagram Hub</title>
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 32px 20px;
+        }
+        .container { max-width: 960px; margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .title-group h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+        .title-group p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+        .btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { color: var(--danger); }
+        .btn-danger:hover { background: #fef2f2; border-color: #fecaca; }
+
+        /* 拖拽上传区域 */
+        .drop-zone {
+            background: var(--bg-card);
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 36px 20px;
+            text-align: center;
+            margin-bottom: 32px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .drop-zone.dragover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+        .drop-zone h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .drop-zone p { font-size: 13px; color: var(--text-muted); }
+        .status-bar {
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--primary);
+            min-height: 20px;
+        }
+
+        /* 文件网格 */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .section-header h2 { font-size: 16px; font-weight: 600; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px -4px rgba(0,0,0,0.06);
+        }
+        .file-name {
+            font-size: 15px;
+            font-weight: 600;
+            word-break: break-all;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+        .file-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 12px;
+        }
+        .card-actions .btn { padding: 5px 10px; font-size: 12px; }
+
+        /* 弹窗设置 Token */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 20px;
+        }
+        .modal-backdrop.active { display: flex; }
+        .modal {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 24px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+        .modal h3 { font-size: 18px; margin-bottom: 8px; }
+        .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+        .modal input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            font-family: monospace;
+        }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="title-group">
+            <h1>Diagram Hub · 交互式原理图库</h1>
+            <p>仓库：faultwallfunction/Diagram · 支持一键嵌入 Notion 与拖拽自动发布</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn" onclick="fetchFiles()">刷新列表</button>
+            <button class="btn btn-primary" id="tokenBtn" onclick="openModal()">配置上传密钥</button>
+        </div>
+    </header>
+
+    <!-- 拖拽上传区 -->
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept=".html,.htm,.svg,.png,.jpg" multiple style="display: none;">
+        <h3>将新生成的 HTML 思维导图 / 原理图拖入此处</h3>
+        <p>或点击选择文件 · 自动调用 GitHub API 推送至仓库并生成可嵌入 Notion 的公网链接</p>
+        <div class="status-bar" id="statusBar"></div>
+    </div>
+
+    <div class="section-header">
+        <h2>仓库已托管图表 (<span id="fileCount">0</span>)</h2>
+        <span style="font-size: 12px; color: var(--text-muted);">提示：新上传文件约需 30 秒完成 Pages 部署生效</span>
+    </div>
+
+    <div class="grid" id="fileGrid">
+        <!-- 动态渲染卡片 -->
+    </div>
+</div>
+
+<!-- Token 配置弹窗 -->
+<div class="modal-backdrop" id="tokenModal">
+    <div class="modal">
+        <h3>配置 GitHub 个人访问令牌 (PAT)</h3>
+        <p>令牌仅保存在当前浏览器的 <strong>localStorage</strong> 本地存储中，用于授权拖拽上传与删除操作，不会发送至任何第三方服务器。</p>
+        <input type="password" id="tokenInput" placeholder="粘贴 ghp_... 或 github_pat_... 开头的令牌">
+        <div class="modal-footer">
+            <button class="btn btn-danger" onclick="clearToken()">清除密钥</button>
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveToken()">保存至
