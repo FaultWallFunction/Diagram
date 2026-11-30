@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>408 & 学习原理图库 | Diagram Hub</title>
+    <title>Diagram Hub · 交互式原理图库</title>
     <style>
         :root {
             --bg-page: #f8fafc;
@@ -18,7 +18,7 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg-page);
             color: var(--text-main);
             line-height: 1.6;
@@ -29,11 +29,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 28px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
             gap: 16px;
         }
-        .title-group h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+        .title-group h1 { font-size: 24px; font-weight: 700; }
         .title-group p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
         .btn {
             display: inline-flex;
@@ -47,16 +47,41 @@
             border: 1px solid var(--border);
             background: var(--bg-card);
             color: var(--text-main);
-            transition: all 0.15s ease;
             text-decoration: none;
         }
-        .btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .btn:hover { background: #f1f5f9; }
         .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
         .btn-primary:hover { background: var(--primary-hover); }
         .btn-danger { color: var(--danger); }
-        .btn-danger:hover { background: #fef2f2; border-color: #fecaca; }
 
-        /* 拖拽上传区域 */
+        /* 内嵌密钥配置栏 */
+        .token-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        .token-panel input {
+            flex: 1;
+            min-width: 240px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: monospace;
+        }
+        .token-status {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* 拖拽上传区 */
         .drop-zone {
             background: var(--bg-card);
             border: 2px dashed #cbd5e1;
@@ -64,31 +89,20 @@
             padding: 36px 20px;
             text-align: center;
             margin-bottom: 32px;
-            transition: all 0.2s ease;
             cursor: pointer;
+            transition: all 0.2s ease;
         }
-        .drop-zone.dragover {
-            border-color: var(--primary);
-            background: #eff6ff;
-        }
-        .drop-zone h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .drop-zone.dragover { border-color: var(--primary); background: #eff6ff; }
+        .drop-zone h3 { font-size: 16px; margin-bottom: 6px; }
         .drop-zone p { font-size: 13px; color: var(--text-muted); }
-        .status-bar {
-            margin-top: 12px;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--primary);
-            min-height: 20px;
-        }
+        .status-bar { margin-top: 12px; font-size: 13px; font-weight: 500; color: var(--primary); }
 
-        /* 文件网格 */
         .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 16px;
         }
-        .section-header h2 { font-size: 16px; font-weight: 600; }
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -102,25 +116,9 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 16px -4px rgba(0,0,0,0.06);
-        }
-        .file-name {
-            font-size: 15px;
-            font-weight: 600;
-            word-break: break-all;
-            margin-bottom: 6px;
-            color: var(--text-main);
-        }
-        .file-meta {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 16px;
-        }
+        .file-name { font-size: 15px; font-weight: 600; word-break: break-all; margin-bottom: 6px; }
+        .file-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
         .card-actions {
             display: flex;
             flex-wrap: wrap;
@@ -129,54 +127,6 @@
             padding-top: 12px;
         }
         .card-actions .btn { padding: 5px 10px; font-size: 12px; }
-
-        /* 弹窗设置 Token */
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.4);
-            align-items: center;
-            justify-content: center;
-            z-index: 50;
-            padding: 20px;
-        }
-        .modal-backdrop.active { display: flex; }
-        .modal {
-            background: var(--bg-card);
-            border-radius: 14px;
-            padding: 24px;
-            max-width: 460px;
-            width: 100%;
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-        }
-        .modal h3 { font-size: 18px; margin-bottom: 8px; }
-        .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
-        .modal input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 14px;
-            margin-bottom: 16px;
-            font-family: monospace;
-        }
-        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
-        .toast {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            background: #0f172a;
-            color: #fff;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 13px;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: all 0.2s ease;
-            pointer-events: none;
-        }
-        .toast.show { opacity: 1; transform: translateY(0); }
     </style>
 </head>
 <body>
@@ -187,37 +137,243 @@
             <h1>Diagram Hub · 交互式原理图库</h1>
             <p>仓库：faultwallfunction/Diagram · 支持一键嵌入 Notion 与拖拽自动发布</p>
         </div>
-        <div style="display: flex; gap: 10px;">
-            <button class="btn" onclick="fetchFiles()">刷新列表</button>
-            <button class="btn btn-primary" id="tokenBtn" onclick="openModal()">配置上传密钥</button>
-        </div>
+        <button class="btn" onclick="fetchFiles()">刷新列表</button>
     </header>
+
+    <!-- 直接可见的密钥设置栏 -->
+    <div class="token-panel">
+        <span class="token-status" id="tokenStatus">上传密钥：未配置</span>
+        <input type="password" id="tokenInput" placeholder="在此粘贴 github_pat_... 或 ghp_... 开头的令牌">
+        <button class="btn btn-primary" onclick="saveToken()">保存密钥</button>
+        <button class="btn btn-danger" onclick="clearToken()">清除</button>
+    </div>
 
     <!-- 拖拽上传区 -->
     <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
         <input type="file" id="fileInput" accept=".html,.htm,.svg,.png,.jpg" multiple style="display: none;">
         <h3>将新生成的 HTML 思维导图 / 原理图拖入此处</h3>
-        <p>或点击选择文件 · 自动调用 GitHub API 推送至仓库并生成可嵌入 Notion 的公网链接</p>
+        <p>或点击虚线框选择本地文件 · 自动推送至 GitHub 仓库并复制 Notion 嵌入链接</p>
         <div class="status-bar" id="statusBar"></div>
     </div>
 
     <div class="section-header">
         <h2>仓库已托管图表 (<span id="fileCount">0</span>)</h2>
-        <span style="font-size: 12px; color: var(--text-muted);">提示：新上传文件约需 30 秒完成 Pages 部署生效</span>
+        <span style="font-size: 12px; color: var(--text-muted);">新上传文件约需 30 秒完成 Pages 部署</span>
     </div>
 
-    <div class="grid" id="fileGrid">
-        <!-- 动态渲染卡片 -->
-    </div>
+    <div class="grid" id="fileGrid"></div>
 </div>
 
-<!-- Token 配置弹窗 -->
-<div class="modal-backdrop" id="tokenModal">
-    <div class="modal">
-        <h3>配置 GitHub 个人访问令牌 (PAT)</h3>
-        <p>令牌仅保存在当前浏览器的 <strong>localStorage</strong> 本地存储中，用于授权拖拽上传与删除操作，不会发送至任何第三方服务器。</p>
-        <input type="password" id="tokenInput" placeholder="粘贴 ghp_... 或 github_pat_... 开头的令牌">
-        <div class="modal-footer">
-            <button class="btn btn-danger" onclick="clearToken()">清除密钥</button>
-            <button class="btn" onclick="closeModal()">取消</button>
-            <button class="btn btn-primary" onclick="saveToken()">保存至
+<script>
+    const OWNER = 'faultwallfunction';
+    const REPO = 'Diagram';
+    const BRANCH = 'main';
+    const PAGES_BASE = `https://${OWNER}.github.io/${REPO}/`;
+    const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+
+    function getToken() {
+        return localStorage.getItem('gh_diagram_token') || '';
+    }
+
+    function refreshTokenUI() {
+        const token = getToken();
+        const statusEl = document.getElementById('tokenStatus');
+        const inputEl = document.getElementById('tokenInput');
+        if (token) {
+            statusEl.textContent = '上传密钥：已就绪';
+            statusEl.style.color = '#10b981';
+            inputEl.value = token;
+        } else {
+            statusEl.textContent = '上传密钥：未配置';
+            statusEl.style.color = '#64748b';
+            inputEl.value = '';
+        }
+    }
+
+    function saveToken() {
+        const val = document.getElementById('tokenInput').value.trim();
+        if (!val) {
+            alert('请先在输入框中粘贴你的 GitHub Token！');
+            return;
+        }
+        localStorage.setItem('gh_diagram_token', val);
+        refreshTokenUI();
+        alert('密钥已成功保存在当前浏览器本地！现在可以直接拖拽上传文件了。');
+    }
+
+    function clearToken() {
+        localStorage.removeItem('gh_diagram_token');
+        refreshTokenUI();
+        alert('已清除本地保存的密钥。');
+    }
+
+    async function fetchFiles() {
+        const grid = document.getElementById('fileGrid');
+        grid.innerHTML = '<p style="color: #64748b; font-size: 14px;">正在读取仓库目录...</p>';
+        try {
+            const headers = { 'Accept': 'application/vnd.github.v3+json' };
+            if (getToken()) headers['Authorization'] = `Bearer ${getToken()}`;
+
+            const res = await fetch(`${API_BASE}?t=${Date.now()}`, { headers });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            const files = data.filter(item =>
+                item.type === 'file' &&
+                item.name.toLowerCase() !== 'index.html' &&
+                item.name.toLowerCase() !== 'readme.md'
+            );
+
+            document.getElementById('fileCount').textContent = files.length;
+            if (files.length === 0) {
+                grid.innerHTML = '<p style="color: #64748b; font-size: 14px;">暂无其他文件，试着把 HTML 文件拖进上方虚线框吧！</p>';
+                return;
+            }
+
+            grid.innerHTML = files.map(file => {
+                const liveUrl = `${PAGES_BASE}${encodeURIComponent(file.name)}`;
+                const sizeKB = (file.size / 1024).toFixed(1);
+                return `
+                    <div class="card">
+                        <div>
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-meta">大小：${sizeKB} KB</div>
+                        </div>
+                        <div class="card-actions">
+                            <a class="btn btn-primary" href="${liveUrl}" target="_blank">打开页面</a>
+                            <button class="btn" onclick="copyLink('${liveUrl}')">复制 Notion 链接</button>
+                            <a class="btn" href="${file.download_url}" download="${file.name}" target="_blank">下载</a>
+                            <button class="btn btn-danger" onclick="deleteFile('${file.name}', '${file.sha}')">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            grid.innerHTML = `<p style="color: #ef4444; font-size: 14px;">读取失败：${err.message}</p>`;
+        }
+    }
+
+    function copyLink(url) {
+        navigator.clipboard.writeText(url).then(() => {
+            alert('链接已复制：' + url + '\n可以直接粘贴到 Notion 的 /embed 中！');
+        }).catch(() => {
+            prompt('请手动复制下方链接：', url);
+        });
+    }
+
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function uploadFile(file) {
+        const token = getToken();
+        if (!token) throw new Error('请先在上方输入框粘贴并保存 GitHub Token');
+
+        const statusBar = document.getElementById('statusBar');
+        statusBar.textContent = `正在编码并上传 ${file.name} ...`;
+
+        const base64Content = await fileToBase64(file);
+        const url = `${API_BASE}${encodeURIComponent(file.name)}`;
+
+        let sha = null;
+        const checkRes = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
+        if (checkRes.ok) {
+            const existing = await checkRes.json();
+            sha = existing.sha;
+        }
+
+        const body = {
+            message: `Upload ${file.name} via Diagram Hub`,
+            content: base64Content,
+            branch: BRANCH
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(url, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+            const errData = await putRes.json();
+            throw new Error(errData.message || '上传失败，请检查 Token 是否勾选了 Contents: Read and write');
+        }
+
+        const liveUrl = `${PAGES_BASE}${encodeURIComponent(file.name)}`;
+        navigator.clipboard.writeText(liveUrl).catch(() => {});
+        statusBar.textContent = `上传成功！链接已复制：${liveUrl}（约 30 秒后生效）`;
+    }
+
+    async function deleteFile(fileName, sha) {
+        const token = getToken();
+        if (!token) {
+            alert('请先在上方配置 GitHub Token');
+            return;
+        }
+        if (!confirm(`确定要删除 ${fileName} 吗？`)) return;
+
+        const res = await fetch(`${API_BASE}${encodeURIComponent(fileName)}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message: `Delete ${fileName}`,
+                sha: sha,
+                branch: BRANCH
+            })
+        });
+        if (res.ok) {
+            fetchFiles();
+        } else {
+            alert('删除失败，请检查 Token 权限');
+        }
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        await handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', async (e) => {
+        await handleFiles(e.target.files);
+        fileInput.value = '';
+    });
+
+    async function handleFiles(fileList) {
+        if (!fileList || fileList.length === 0) return;
+        for (const file of fileList) {
+            try {
+                await uploadFile(file);
+            } catch (err) {
+                document.getElementById('statusBar').textContent = `错误：${err.message}`;
+                alert(err.message);
+                break;
+            }
+        }
+        fetchFiles();
+    }
+
+    refreshTokenUI();
+    fetchFiles();
+</script>
+</body>
+</html>
