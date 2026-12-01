@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中国近现代史纲要 · 第一章：进入近代后中华民族的磨难与抗争</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --border-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      /* 严格限制 3 种主色调 */
+      --accent-slate: #1e293b;   /* 主色1：深石板蓝（核心骨架与标题） */
+      --accent-blue: #2563eb;    /* 主色2：现代科技蓝（磨难与社会变革线） */
+      --accent-crimson: #dc2626; /* 主色3：朱砂红（反侵略抗争与觉醒线） */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部控制栏 */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: #ffffff;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      background-color: #eff6ff;
+      color: var(--accent-blue);
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .title-group h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-primary);
+    }
+
+    button:hover {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    button.primary {
+      background-color: var(--accent-slate);
+      color: #ffffff;
+      border-color: var(--accent-slate);
+    }
+
+    button.primary:hover {
+      background-color: #0f172a;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* SVG 画布包装层 */
+    .canvas-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      background-color: #ffffff;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* 动画过渡类 */
+    .anim-node {
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .anim-hidden {
+      opacity: 0 !important;
+      transform: translateY(6px);
+    }
+
+    .anim-path {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    }
+
+    .footer-note {
+      padding: 10px 24px;
+      border-top: 1px solid var(--border-subtle);
+      background-color: #f8fafc;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 顶部导航与导出控制栏 -->
+  <div class="toolbar">
+    <div class="title-group">
+      <span class="badge">考研政治 · 史纲</span>
+      <h1>第一章：进入近代后中华民族的磨难与抗争</h1>
+    </div>
+    <div class="actions">
+      <button id="btn-animate" onclick="playAnimation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span id="btn-animate-text">播放演进动画</span>
+      </button>
+      <button class="primary" id="btn-export" onclick="exportPNG()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        <span>导出 2x 高清 PNG 图片</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 纯 SVG 矢量思维导图画布 (1420 x 960 精确坐标系) -->
+  <div class="canvas-wrapper">
+    <svg id="mindmap-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 960" width="1420" height="960">
+      <defs>
+        <!-- 卡片投影滤镜 -->
+        <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="112%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+        </filter>
+
+        <!-- 箭头标记 -->
+        <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb" />
+        </marker>
+        <marker id="arrow-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626" />
+        </marker>
+        <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <!-- 纯白背景底板 (确保导出 PNG 时底色纯净不透明) -->
+      <rect x="0" y="0" width="1420" height="960" fill="#ffffff" />
+
+      <!-- 极简背景分栏网格底纹 (仅作视觉分区引导，无杂乱装饰) -->
+      <rect x="24" y="20" width="1372" height="920" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+      <!-- 上半区：磨难与变局背景区 -->
+      <rect x="38" y="34" width="1344" height="442" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />
+      <!-- 下半区：抗争与觉醒背景区 -->
+      <rect x="38" y="492" width="1344" height="434" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />
+
+      <!-- 区域角标说明（独立留白，绝不与线条重叠） -->
+      <text x="58" y="62" font-size="12" font-weight="700" fill="#2563eb" letter-spacing="0.06em">PART 01 · 时代剧变与民族磨难（第一节）</text>
+      <text x="58" y="520" font-size="12" font-weight="700" fill="#dc2626" letter-spacing="0.06em">PART 02 · 抵御侵略与民族意识觉醒（第二节 &amp; 第三节）</text>
+
+      <!-- =====================================================================
+           层级 1：主干连接线（Step 1）
+           ===================================================================== -->
+      <g id="step-1-paths" class="anim-node">
+        <!-- 根节点 (270, 484) 到 第一节 (360, 260) -->
+        <path d="M 270 484 C 315 484, 310 260, 360 260" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)" />
+        <!-- 根节点 (270, 484) 到 第二节 (360, 625) -->
+        <path d="M 270 484 C 315 484, 310 625, 360 625" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-crimson)" />
+        <!-- 根节点 (270, 484) 到 第三节 (360, 825) -->
+        <path d="M 270 484 C 315 484, 310 825, 360 825" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-crimson)" />
+
+        <!-- 跨节因果虚线：深重磨难 激发 抗争与觉醒 -->
+        <line x1="470" y1="304" x2="470" y2="574" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-slate)" />
+        <rect x="424" y="422" width="92" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+        <text x="470" y="438" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">压迫激发反抗</text>
+      </g>
+
+      <!-- =====================================================================
+           层级 2：一级分支连线（Step 2）
+           ===================================================================== -->
+      <g id="step-2-paths" class="anim-node">
+        <!-- 第一节 (580, 260) -> 三个二级节点 -->
+        <path d="M 580 260 C 615 260, 615 115, 650 115" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+        <path d="M 580 260 L 650 260" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+        <path d="M 580 260 C 615 260, 615 405, 650 405" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+        <!-- 第二节 (580, 625) -> 两个二级节点 -->
+        <path d="M 580 625 C 615 625, 615 568, 650 568" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-crimson)" />
+        <path d="M 580 625 C 615 625, 615 688, 650 688" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-crimson)" />
+
+        <!-- 第三节 (580, 825) -> 两个二级节点 -->
+        <path d="M 580 825 C 615 825, 615 790, 650 790" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-crimson)" />
+        <path d="M 580 825 C 615 825, 615 875, 650 875" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-crimson)" />
+      </g>
+
+      <!-- =====================================================================
+           层级 3：三级叶子连线（Step 3）
+           ===================================================================== -->
+      <g id="step-3-paths" class="anim-node">
+        <!-- 1.1 鸦片战争前 -> 细节 -->
+        <line x1="870" y1="115" x2="925" y2="115" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+        <!-- 1.2 西方列强入侵 -> 细节 -->
+        <line x1="870" y1="260" x2="925" y2="260" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+        <!-- 1.3 近代社会演变 -> 细节 -->
+        <line x1="870" y1="405" x2="925" y2="405" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+
+        <!-- 2.1 人民群众与官兵 -> 细节 -->
+        <line x1="870" y1="568" x2="925" y2="568" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+        <!-- 2.2 粉碎瓜分图谋 -> 细节 -->
+        <line x1="870" y1="688" x2="925" y2="688" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+
+        <!-- 3.1 失败原因 -> 细节 -->
+        <line x1="870" y1="790" x2="925" y2="790" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+        <!-- 3.2 民族意识觉醒 -> 细节 -->
+        <line x1="870" y1="875" x2="925" y2="875" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+      </g>
+
+      <!-- =====================================================================
+           节点层 0：核心主题根节点（Step 0 - 始终最先呈现）
+           ===================================================================== -->
+      <g id="step-0-nodes" class="anim-node" filter="url(#card-shadow)">
+        <rect x="56" y="424" width="214" height="120" rx="12" fill="#1e293b" />
+        <text x="163" y="454" text-anchor="middle" font-size="12" font-weight="600" fill="#93c5fd" letter-spacing="0.08em">CHAPTER 01 · 1840–1900</text>
+        <text x="163" y="482" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">进入近代后中华民族</text>
+        <text x="163" y="505" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">的磨难与抗争</text>
+        <line x1="88" y1="518" x2="238" y2="518" stroke="#334155" stroke-width="1" />
+        <text x="163" y="534" text-anchor="middle" font-size="11" fill="#cbd5e1">半殖民地半封建社会开端</text>
+      </g>
+
+      <!-- =====================================================================
+           节点层 1：三大节主干节点（Step 1）
+           ===================================================================== -->
+      <g id="step-1-nodes" class="anim-node" filter="url(#card-shadow)">
+        <!-- 第一节 -->
+        <rect x="360" y="216" width="220" height="88" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+        <text x="376" y="240" font-size="11" font-weight="700" fill="#2563eb">第一节 · 历史背景与变局</text>
+        <text x="376" y="263" font-size="15" font-weight="700" fill="#0f172a">鸦片战争前后的中国</text>
+        <text x="376" y="284" font-size="15" font-weight="700" fill="#0f172a">与世界</text>
+
+        <!-- 第二节 -->
+        <rect x="360" y="581" width="220" height="88" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+        <text x="376" y="605" font-size="11" font-weight="700" fill="#dc2626">第二节 · 早期反侵略斗争</text>
+        <text x="376" y="628" font-size="15" font-weight="700" fill="#0f172a">西方列强对中国的侵略</text>
+        <text x="376" y="649" font-size="15" font-weight="700" fill="#0f172a">与中国人民的反抗</text>
+
+        <!-- 第三节 -->
+        <rect x="360" y="781" width="220" height="88" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+        <text x="376" y="805" font-size="11" font-weight="700" fill="#dc2626">第三节 · 历史教训与新觉醒</text>
+        <text x="376" y="828" font-size="15" font-weight="700" fill="#0f172a">反侵略战争的失败</text>
+        <text x="376" y="849" font-size="15" font-weight="700" fill="#0f172a">与民族意识的觉醒</text>
+      </g>
+
+      <!-- =====================================================================
+           节点层 2：二级核心专题节点（Step 2）
+           ===================================================================== -->
+      <g id="step-2-nodes" class="anim-node" filter="url(#card-shadow)">
+        <!-- 1.1 -->
+        <rect x="650" y="80" width="220" height="70" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+        <rect x="650" y="80" width="6" height="70" rx="2" fill="#2563eb" />
+        <text x="668" y="108" font-size="14" font-weight="700" fill="#0f172a">1. 鸦片战争前的中国与世界</text>
+        <text x="668" y="131" font-size="12" fill="#475569">封建衰落 vs 资本主义崛起</text>
+
+        <!-- 1.2 -->
+        <rect x="650" y="225" width="220" height="70" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+        <rect x="650" y="225" width="6" height="70" rx="2" fill="#2563eb" />
+        <text x="668" y="253" font-size="14" font-weight="700" fill="#0f172a">2. 西方列强入侵与独立丧失</text>
+        <text x="668" y="276" font-size="12" fill="#475569">不平等条约体系的逐步形成</text>
+
+        <!-- 1.3 -->
+        <rect x="650" y="370" width="220" height="70" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+        <rect x="650" y="370" width="6" height="70" rx="2" fill="#2563eb" />
+        <text x="668" y="398" font-size="14" font-weight="700" fill="#0f172a">3. 近代中国社会的演变</text>
+        <text x="668" y="421" font-size="12" fill="#475569">社会性质 · 主要矛盾 · 历史任务</text>
+
+        <!-- 2.1 -->
+        <rect x="650" y="533" width="220" height="70" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" />
+        <rect x="650" y="533" width="6" height="70" rx="2" fill="#dc2626" />
+        <text x="668" y="561" font-size="14" font-weight="700" fill="#0f172a">1. 抵御外来侵略的斗争历程</text>
+        <text x="668" y="584" font-size="12" fill="#475569">人民群众自发抗争与爱国官兵</text>
+
+        <!-- 2.2 -->
+        <rect x="650" y="653" width="220" height="70" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" />
+        <rect x="650" y="653" width="6" height="70" rx="2" fill="#dc2626" />
+        <text x="668" y="681" font-size="14" font-weight="700" fill="#0f172a">2. 粉碎瓜分中国的图谋</text>
+        <text x="668" y="704" font-size="12" fill="#475569">边疆危机 · 瓜分狂潮 · 义和团</text>
+
+        <!-- 3.1 -->
+        <rect x="650" y="758" width="220" height="64" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" />
+        <rect x="650" y="758" width="6" height="64" rx="2" fill="#dc2626" />
+        <text x="668" y="784" font-size="14" font-weight="700" fill="#0f172a">1. 反侵略战争的失败及原因</text>
+        <text x="668" y="806" font-size="12" fill="#475569">社会制度腐败（根本）与技术落后</text>
+
+        <!-- 3.2 -->
+        <rect x="650" y="843" width="220" height="64" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" />
+        <rect x="650" y="843" width="6" height="64" rx="2" fill="#dc2626" />
+        <text x="668" y="869" font-size="14" font-weight="700" fill="#0f172a">2. 民族意识的觉醒</text>
+        <text x="668" y="891" font-size="12" fill="#475569">睁眼看世界 $\rightarrow$ 救亡图存</text>
+      </g>
+
+      <!-- =====================================================================
+           节点层 3：三级核心考点明细卡片（Step 3 - 考点密集区，严格留白）
+           ===================================================================== -->
+      <g id="step-3-nodes" class="anim-node" filter="url(#card-shadow)">
+        <!-- 1.1 细节卡片 (y: 52 ~ 178, h: 126) -->
+        <rect x="925" y="52" width="440" height="126" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <text x="941" y="76" font-size="12.5" font-weight="700" fill="#1e293b">• 中国封建社会基本特征（四大维度）：</text>
+        <text x="953" y="96" font-size="12" fill="#334155">经济（小农经济占主导）、政治（高度中央集权君主专制）、</text>
+        <text x="953" y="114" font-size="12" fill="#334155">社会（族权与政权结合的宗法等级）、文化（儒家思想为核心）</text>
+        <text x="941" y="138" font-size="12.5" font-weight="700" fill="#2563eb">• 西方资本主义扩展：</text>
+        <text x="1076" y="138" font-size="12" fill="#334155">工业革命确立机器大生产，急需海外市场与原料</text>
+        <text x="941" y="160" font-size="12.5" font-weight="700" fill="#1e293b">• 清朝“康乾盛世”表象下的危机：</text>
+        <text x="1148" y="160" font-size="12" fill="#334155">闭关锁国、阶级矛盾激化</text>
+
+        <!-- 1.2 细节卡片 (y: 194 ~ 326, h: 132) -->
+        <rect x="925" y="194" width="440" height="132" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <text x="941" y="218" font-size="12.5" font-weight="700" fill="#2563eb">• 1840年 鸦片战争（近代史起点）：</text>
+        <text x="1158" y="218" font-size="12" fill="#334155">《南京条约》等首批不平等条约</text>
+        <text x="941" y="240" font-size="12.5" font-weight="700" fill="#1e293b">• 主权全面遭破坏（五大丧失）：</text>
+        <text x="953" y="260" font-size="12" fill="#334155">领土完整、领海主权、关税自主权、司法主权（领事裁判权）、</text>
+        <text x="953" y="278" font-size="12" fill="#334155">内河航行权；同时伴随资本—帝国主义的经济掠夺与文化渗透</text>
+        <text x="941" y="304" font-size="12.5" font-weight="700" fill="#2563eb">• 半殖民地半封建社会演变过程：</text>
+        <text x="1142" y="304" font-size="12" fill="#334155">开始(1840) $\rightarrow$ 加深(1860) $\rightarrow$ 正式形成(1901)</text>
+
+        <!-- 1.3 细节卡片 (y: 342 ~ 466, h: 124) -->
+        <rect x="925" y="342" width="440" height="124" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <text x="941" y="366" font-size="12.5" font-weight="700" fill="#2563eb">• 两对主要矛盾：</text>
+        <text x="1044" y="366" font-size="12" fill="#334155">帝国主义与中华民族（最主要）、封建主义与人民大众</text>
+        <text x="941" y="390" font-size="12.5" font-weight="700" fill="#2563eb">• 两大历史任务：</text>
+        <text x="1044" y="390" font-size="12" fill="#334155">① 争得民族独立和人民解放（前提与基础）</text>
+        <text x="1044" y="410" font-size="12" fill="#334155">② 实现国家富强和人民富裕（目的与必然要求）</text>
+        <text x="941" y="434" font-size="12.5" font-weight="700" fill="#1e293b">• 阶级结构新变化：</text>
+        <text x="1064" y="434" font-size="12" fill="#334155">诞生了近代中国最早的产业工人阶级（早于资产阶级）</text>
+        <text x="941" y="454" font-size="12" fill="#475569">以及民族资产阶级（具有两面性：革命性与软弱妥协性）</text>
+
+        <!-- 2.1 细节卡片 (y: 514 ~ 622, h: 108) -->
+        <rect x="925" y="514" width="440" height="108" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <text x="941" y="538" font-size="12.5" font-weight="700" fill="#dc2626">• 人民群众自发抗争：</text>
+        <text x="1078" y="538" font-size="12" fill="#334155">1841年 广州三元里人民抗英斗争（近代史上第一次</text>
+        <text x="953" y="558" font-size="12" fill="#334155">大规模反侵略武装斗争）；台湾人民反抗日本割占台湾的英勇斗争</text>
+        <text x="941" y="582" font-size="12.5" font-weight="700" fill="#1e293b">• 爱国官兵英勇殉国：</text>
+        <text x="1078" y="582" font-size="12" fill="#334155">关天培（虎门）、陈化成（吴淞）、冯子材（镇南关大捷）、</text>
+        <text x="953" y="602" font-size="12" fill="#334155">邓世昌与林永升（甲午海战）等展现出不畏强暴的民族气节</text>
+
+        <!-- 2.2 细节卡片 (y: 636 ~ 736, h: 100) -->
+        <rect x="925" y="636" width="440" height="100" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <text x="941" y="660" font-size="12.5" font-weight="700" fill="#dc2626">• 边疆危机与瓜分狂潮：</text>
+        <text x="1090" y="660" font-size="12" fill="#334155">19世纪70–80年代“边疆危机”；甲午战后帝国主义</text>
+        <text x="953" y="680" font-size="12" fill="#334155">强占租借地、划分势力范围，美国提出“门户开放”政策（利益均沾）</text>
+        <text x="941" y="704" font-size="12.5" font-weight="700" fill="#1e293b">• 帝国主义未能灭亡中国的根本原因：</text>
+        <text x="1174" y="704" font-size="12" fill="#334155">中华民族不屈不挠的反侵略斗争</text>
+        <text x="953" y="724" font-size="12" fill="#475569">（义和团运动粉碎了列强瓜分迷梦；次要原因：帝国主义列强间的矛盾）</text>
+
+        <!-- 3.1 细节卡片 (y: 748 ~ 826, h: 78) -->
+        <rect x="925" y="748" width="440" height="78" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <text x="941" y="772" font-size="12.5" font-weight="700" fill="#dc2626">• 根本原因（第一位）：</text>
+        <text x="1084" y="772" font-size="12" fill="#334155">社会制度的腐败（清政府统治腐朽，惧怕人民群众）</text>
+        <text x="941" y="794" font-size="12.5" font-weight="700" fill="#1e293b">• 重要原因（第二位）：</text>
+        <text x="1084" y="794" font-size="12" fill="#334155">经济技术的落后（根本上还是由腐朽社会制度造成的）</text>
+        <text x="941" y="814" font-size="11.5" fill="#475569">历史结论：不推翻腐朽的半殖民地半封建统治，就不可能取得反侵略彻底胜利</text>
+
+        <!-- 3.2 细节卡片 (y: 836 ~ 916, h: 80) -->
+        <rect x="925" y="836" width="440" height="80" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <text x="941" y="860" font-size="12.5" font-weight="700" fill="#dc2626">• 鸦片战争后（睁眼看世界）：</text>
+        <text x="1122" y="860" font-size="12" fill="#334155">林则徐（第一人，《四洲志》）；魏源（《海国图志》，</text>
+        <text x="953" y="880" font-size="12" fill="#334155">提出“师夷长技以制夷”）；王韬、薛福成、马建忠、郑观应（早期维新派）</text>
+        <text x="941" y="902" font-size="12.5" font-weight="700" fill="#1e293b">• 甲午战后（普遍觉醒）：</text>
+        <text x="1096" y="902" font-size="12" fill="#334155">严复（《天演论》“物竞天择”、首喊“救亡”）；孙中山（“振兴中华”）</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 底部图例与说明 -->
+  <div class="footer-note">
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:#1e293b;"></span><span>核心历史阶段</span></div>
+      <div class="legend-item"><span class="dot" style="background:#2563eb;"></span><span>磨难与社会结构演变</span></div>
+      <div class="legend-item"><span class="dot" style="background:#dc2626;"></span><span>反侵略抗争与民族觉醒</span></div>
+    </div>
+    <div>纯 SVG 矢量排版 · 支持 2x 视网膜高清无损导出</div>
+  </div>
+</div>
+
+<script>
+  let isAnimating = false;
+
+  // 演进动画演示：按逻辑层级逐步展开（根节点 -> 三大节 -> 二级专题 -> 核心考点细节）
+  function playAnimation() {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    const btn = document.getElementById('btn-animate');
+    const btnText = document.getElementById('btn-animate-text');
+    btn.disabled = true;
+    btnText.textContent = '演进演示中...';
+
+    const steps = [
+      ['step-0-nodes'],
+      ['step-1-paths', 'step-1-nodes'],
+      ['step-2-paths', 'step-2-nodes'],
+      ['step-3-paths', 'step-3-nodes']
+    ];
+
+    // 先全部隐藏
+    steps.flat().forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('anim-hidden');
+    });
+
+    // 分阶段依次展现
+    steps.forEach((group, index) => {
+      setTimeout(() => {
+        group.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('anim-hidden');
+        });
+
+        if (index === steps.length - 1) {
+          setTimeout(() => {
+            isAnimating = false;
+            btn.disabled = false;
+            btnText.textContent = '重新播放动画';
+          }, 500);
+        }
+      }, index * 650 + 150);
+    });
+  }
+
+  // 导出 2x 高清 PNG 图片
+  function exportPNG() {
+    const svgElement = document.getElementById('mindmap-svg');
+    const btn = document.getElementById('btn-export');
+    const originalHTML = btn.innerHTML;
+
+    // 确保所有图层可见再导出
+    document.querySelectorAll('.anim-hidden').forEach(el => el.classList.remove('anim-hidden'));
+
+    btn.disabled = true;
+    btn.innerHTML = '<span>正在渲染 2x PNG...</span>';
+
+    const serializer = new XMLSerializer();
+    let svgString = serializer.serializeToString(svgElement);
+
+    // 补充标准 XML 命名空间与字体回退声明，确保离屏 Canvas 渲染中文字体清晰
+    if (!svgString.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+      svgString = svgString.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+
+    const scale = 2; // 2x 高清倍率 (2840 x 1920)
+    const width = 1420;
+    const height = 960;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d');
+
+    const img = new Image();
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+
+    img.onload = function () {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      canvas.toBlob(function (blob) {
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = '史纲第一章_进入近代后中华民族的磨难与抗争_思维导图@2x.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(downloadUrl);
+
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }, 'image/png');
+    };
+
+    img.onerror = function () {
+      alert('图片渲染失败，请使用现代浏览器（Chrome / Edge）打开此页面重试。');
+      btn.disabled = false;
+      btn.innerHTML = originalHTML;
+    };
+
+    img.src = url;
+  }
+</script>
+
+</body>
+</html>
