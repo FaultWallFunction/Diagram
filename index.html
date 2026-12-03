@@ -48,6 +48,7 @@
             background: var(--bg-card);
             color: var(--text-main);
             text-decoration: none;
+            transition: all 0.15s ease;
         }
         .btn:hover { background: #f1f5f9; }
         .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -60,7 +61,7 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 16px 20px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -81,14 +82,48 @@
             color: var(--text-muted);
         }
 
+        /* 上传科目预选栏 */
+        .upload-meta-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 20px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .upload-meta-bar label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .subject-select, .subject-input {
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            background: #fff;
+            color: var(--text-main);
+        }
+        .subject-input {
+            flex: 1;
+            min-width: 180px;
+        }
+        .hint-text {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
         /* 拖拽上传区 */
         .drop-zone {
             background: var(--bg-card);
             border: 2px dashed #cbd5e1;
             border-radius: 14px;
-            padding: 36px 20px;
+            padding: 32px 20px;
             text-align: center;
-            margin-bottom: 32px;
+            margin-bottom: 28px;
             cursor: pointer;
             transition: all 0.2s ease;
         }
@@ -97,15 +132,54 @@
         .drop-zone p { font-size: 13px; color: var(--text-muted); }
         .status-bar { margin-top: 12px; font-size: 13px; font-weight: 500; color: var(--primary); }
 
+        /* 列表头部与排序工具栏 */
         .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
         }
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* 科目筛选标签栏 */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .filter-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .filter-chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .filter-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* 卡片网格 */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
             gap: 16px;
         }
         .card {
@@ -116,9 +190,66 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            transition: box-shadow 0.15s ease;
+        }
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .subject-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #dbeafe;
+            white-space: nowrap;
+        }
+        .subject-badge.untagged {
+            background: #f1f5f9;
+            color: #64748b;
+            border-color: #e2e8f0;
+        }
+        .edit-tag-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .edit-tag-btn:hover {
+            background: #f1f5f9;
+            color: var(--primary);
         }
         .file-name { font-size: 15px; font-weight: 600; word-break: break-all; margin-bottom: 6px; }
-        .file-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+        .file-note {
+            font-size: 12px;
+            color: #334155;
+            background: #f8fafc;
+            border-left: 3px solid #cbd5e1;
+            padding: 4px 8px;
+            border-radius: 0 4px 4px 0;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+        .file-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
         .card-actions {
             display: flex;
             flex-wrap: wrap;
@@ -127,6 +258,44 @@
             padding-top: 12px;
         }
         .card-actions .btn { padding: 5px 10px; font-size: 12px; }
+
+        /* 编辑科目/备注弹窗 */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 999;
+        }
+        .modal-backdrop.show { display: flex; }
+        .modal {
+            background: #fff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 420px;
+            padding: 22px;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.15);
+        }
+        .modal h3 { font-size: 16px; margin-bottom: 4px; }
+        .modal .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; word-break: break-all; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
     </style>
 </head>
 <body>
@@ -135,7 +304,7 @@
     <header>
         <div class="title-group">
             <h1>Diagram Hub · 交互式原理图库</h1>
-            <p>仓库：faultwallfunction/Diagram · 支持一键嵌入 Notion 与拖拽自动发布</p>
+            <p>仓库：faultwallfunction/Diagram · 支持科目分类备注、时间排序与一键嵌入 Notion</p>
         </div>
         <button class="btn" onclick="fetchFiles()">刷新列表</button>
     </header>
@@ -148,20 +317,79 @@
         <button class="btn btn-danger" onclick="clearToken()">清除</button>
     </div>
 
+    <!-- 上传前科目与备注设置栏 -->
+    <div class="upload-meta-bar">
+        <label for="uploadSubjectSelect">上传归属科目：</label>
+        <select id="uploadSubjectSelect" class="subject-select" onchange="onUploadSubjectChange()">
+            <option value="计算机网络">计算机网络</option>
+            <option value="数据结构与C语言">数据结构与C语言</option>
+            <option value="计算机组成原理">计算机组成原理</option>
+            <option value="操作系统">操作系统</option>
+            <option value="考研政治">考研政治</option>
+            <option value="毕设 · 磁异常探测">毕设 · 磁异常探测</option>
+            <option value="船舶与海洋工程">船舶与海洋工程</option>
+            <option value="__custom__">+ 自定义科目...</option>
+            <option value="">未分类</option>
+        </select>
+        <input type="text" id="uploadCustomSubject" class="subject-input" placeholder="输入自定义科目名" style="display: none; max-width: 160px;">
+        <input type="text" id="uploadNoteInput" class="subject-input" placeholder="可选：填写备注说明（如：第5章传输层多路分解）">
+    </div>
+
     <!-- 拖拽上传区 -->
     <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
         <input type="file" id="fileInput" accept=".html,.htm,.svg,.png,.jpg" multiple style="display: none;">
         <h3>将新生成的 HTML 思维导图 / 原理图拖入此处</h3>
-        <p>或点击虚线框选择本地文件 · 自动推送至 GitHub 仓库并复制 Notion 嵌入链接</p>
+        <p>或点击虚线框选择本地文件 · 自动绑定上方所选科目备注并同步至 GitHub 仓库</p>
         <div class="status-bar" id="statusBar"></div>
     </div>
 
+    <!-- 列表标题与排序控件 -->
     <div class="section-header">
         <h2>仓库已托管图表 (<span id="fileCount">0</span>)</h2>
-        <span style="font-size: 12px; color: var(--text-muted);">新上传文件约需 30 秒完成 Pages 部署</span>
+        <div class="toolbar-right">
+            <select id="sortSelect" class="subject-select" onchange="renderFiles()">
+                <option value="time-desc">按时间顺序：最新上传在前</option>
+                <option value="time-asc">按时间顺序：最早上传在前</option>
+                <option value="name-asc">按文件名：A → Z</option>
+            </select>
+            <span style="font-size: 12px; color: var(--text-muted);">新上传约 30 秒后 Pages 生效</span>
+        </div>
     </div>
 
+    <!-- 科目筛选标签栏 -->
+    <div class="filter-bar" id="filterBar"></div>
+
+    <!-- 图表卡片列表 -->
     <div class="grid" id="fileGrid"></div>
+</div>
+
+<!-- 修改科目与备注弹窗 -->
+<div class="modal-backdrop" id="editModal">
+    <div class="modal">
+        <h3>编辑科目与备注</h3>
+        <div class="modal-sub" id="modalFileName"></div>
+        <div class="form-group">
+            <label for="modalSubjectInput">所属科目（可直接输入或选常用）</label>
+            <input type="text" id="modalSubjectInput" list="subjectPresets" placeholder="例如：计算机网络、数据结构与C语言">
+            <datalist id="subjectPresets">
+                <option value="计算机网络">
+                <option value="数据结构与C语言">
+                <option value="计算机组成原理">
+                <option value="操作系统">
+                <option value="考研政治">
+                <option value="毕设 · 磁异常探测">
+                <option value="船舶与海洋工程">
+            </datalist>
+        </div>
+        <div class="form-group">
+            <label for="modalNoteInput">备注说明</label>
+            <input type="text" id="modalNoteInput" placeholder="补充章节、核心考点或修改记录">
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeEditModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveMetadataEdit()">保存到仓库</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -170,9 +398,24 @@
     const BRANCH = 'main';
     const PAGES_BASE = `https://${OWNER}.github.io/${REPO}/`;
     const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+    const COMMITS_API = `https://api.github.com/repos/${OWNER}/${REPO}/commits`;
+    const META_FILE = 'diagrams_meta.json';
+
+    let allFiles = [];
+    let metaMap = {}; // { "file.html": { subject: "计算机网络", note: "...", updatedAt: "ISO" } }
+    let metaFileSha = null;
+    let currentFilter = 'ALL';
+    let editingFileName = '';
 
     function getToken() {
         return localStorage.getItem('gh_diagram_token') || '';
+    }
+
+    function getAuthHeaders(extra = {}) {
+        const headers = { 'Accept': 'application/vnd.github.v3+json', ...extra };
+        const token = getToken();
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        return headers;
     }
 
     function refreshTokenUI() {
@@ -198,7 +441,8 @@
         }
         localStorage.setItem('gh_diagram_token', val);
         refreshTokenUI();
-        alert('密钥已成功保存在当前浏览器本地！现在可以直接拖拽上传文件了。');
+        alert('密钥已成功保存在当前浏览器本地！');
+        fetchFiles();
     }
 
     function clearToken() {
@@ -207,55 +451,295 @@
         alert('已清除本地保存的密钥。');
     }
 
+    function onUploadSubjectChange() {
+        const sel = document.getElementById('uploadSubjectSelect').value;
+        const customInput = document.getElementById('uploadCustomSubject');
+        customInput.style.display = sel === '__custom__' ? 'inline-block' : 'none';
+    }
+
+    function getSelectedUploadSubject() {
+        const sel = document.getElementById('uploadSubjectSelect').value;
+        if (sel === '__custom__') {
+            return document.getElementById('uploadCustomSubject').value.trim();
+        }
+        return sel;
+    }
+
+    // UTF-8 安全的 Base64 编解码（支持中文科目与备注）
+    function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach(b => bin += String.fromCharCode(b));
+        return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+        const bin = atob(b64.replace(/\s/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+    }
+
+    // 读取仓库中的 diagrams_meta.json（多端同步科目与备注）
+    async function loadMetaFile() {
+        metaMap = {};
+        metaFileSha = null;
+        try {
+            const res = await fetch(`${API_BASE}${META_FILE}?t=${Date.now()}`, { headers: getAuthHeaders() });
+            if (res.ok) {
+                const data = await res.json();
+                metaFileSha = data.sha;
+                if (data.content) {
+                    metaMap = JSON.parse(base64ToUtf8(data.content));
+                }
+            }
+        } catch (e) {
+            console.warn('读取元数据文件跳过:', e);
+        }
+    }
+
+    // 保存 diagrams_meta.json 回 GitHub 仓库
+    async function saveMetaFile(commitMsg = 'Update diagram subjects & notes') {
+        const token = getToken();
+        if (!token) throw new Error('请先配置 GitHub Token 才能保存科目与备注');
+
+        // 先获取最新 sha 防止冲突
+        const checkRes = await fetch(`${API_BASE}${META_FILE}?t=${Date.now()}`, { headers: getAuthHeaders() });
+        if (checkRes.ok) {
+            const latest = await checkRes.json();
+            metaFileSha = latest.sha;
+        }
+
+        const jsonStr = JSON.stringify(metaMap, null, 2);
+        const body = {
+            message: commitMsg,
+            content: utf8ToBase64(jsonStr),
+            branch: BRANCH
+        };
+        if (metaFileSha) body.sha = metaFileSha;
+
+        const putRes = await fetch(`${API_BASE}${META_FILE}`, {
+            method: 'PUT',
+            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(body)
+        });
+        if (!putRes.ok) {
+            const err = await putRes.json();
+            throw new Error(err.message || '保存科目元数据失败');
+        }
+        const saved = await putRes.json();
+        metaFileSha = saved.content.sha;
+    }
+
+    // 查询单个文件的最近一次 Git 提交时间
+    async function fetchFileCommitTime(fileName) {
+        try {
+            const res = await fetch(`${COMMITS_API}?path=${encodeURIComponent(fileName)}&per_page=1`, {
+                headers: getAuthHeaders()
+            });
+            if (res.ok) {
+                const commits = await res.json();
+                if (commits && commits.length > 0) {
+                    return commits[0].commit.committer.date;
+                }
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function formatDateTime(isoStr) {
+        if (!isoStr) return '未知时间';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return '未知时间';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     async function fetchFiles() {
         const grid = document.getElementById('fileGrid');
-        grid.innerHTML = '<p style="color: #64748b; font-size: 14px;">正在读取仓库目录...</p>';
+        grid.innerHTML = '<p style="color: #64748b; font-size: 14px;">正在读取仓库目录与时间信息...</p>';
         try {
-            const headers = { 'Accept': 'application/vnd.github.v3+json' };
-            if (getToken()) headers['Authorization'] = `Bearer ${getToken()}`;
+            await loadMetaFile();
 
-            const res = await fetch(`${API_BASE}?t=${Date.now()}`, { headers });
+            const res = await fetch(`${API_BASE}?t=${Date.now()}`, { headers: getAuthHeaders() });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
 
-            const files = data.filter(item =>
+            const rawFiles = data.filter(item =>
                 item.type === 'file' &&
                 item.name.toLowerCase() !== 'index.html' &&
-                item.name.toLowerCase() !== 'readme.md'
+                item.name.toLowerCase() !== 'readme.md' &&
+                item.name.toLowerCase() !== META_FILE
             );
 
-            document.getElementById('fileCount').textContent = files.length;
-            if (files.length === 0) {
-                grid.innerHTML = '<p style="color: #64748b; font-size: 14px;">暂无其他文件，试着把 HTML 文件拖进上方虚线框吧！</p>';
-                return;
-            }
+            // 并发补充每个文件的最后提交时间戳（优先取 commit 时间，回退取 meta 记录时间）
+            allFiles = await Promise.all(rawFiles.map(async (file) => {
+                const meta = metaMap[file.name] || {};
+                const commitDate = await fetchFileCommitTime(file.name);
+                const isoTime = commitDate || meta.updatedAt || null;
+                return {
+                    ...file,
+                    subject: meta.subject || '',
+                    note: meta.note || '',
+                    isoTime,
+                    timestamp: isoTime ? new Date(isoTime).getTime() : 0
+                };
+            }));
 
-            grid.innerHTML = files.map(file => {
-                const liveUrl = `${PAGES_BASE}${encodeURIComponent(file.name)}`;
-                const sizeKB = (file.size / 1024).toFixed(1);
-                return `
-                    <div class="card">
-                        <div>
-                            <div class="file-name">${file.name}</div>
-                            <div class="file-meta">大小：${sizeKB} KB</div>
-                        </div>
-                        <div class="card-actions">
-                            <a class="btn btn-primary" href="${liveUrl}" target="_blank">打开页面</a>
-                            <button class="btn" onclick="copyLink('${liveUrl}')">复制 Notion 链接</button>
-                            <a class="btn" href="${file.download_url}" download="${file.name}" target="_blank">下载</a>
-                            <button class="btn btn-danger" onclick="deleteFile('${file.name}', '${file.sha}')">删除</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            renderFilterBar();
+            renderFiles();
         } catch (err) {
             grid.innerHTML = `<p style="color: #ef4444; font-size: 14px;">读取失败：${err.message}</p>`;
         }
     }
 
+    function renderFilterBar() {
+        const filterBar = document.getElementById('filterBar');
+        const counts = { ALL: allFiles.length, UNTAGGED: 0 };
+        const subjects = new Set();
+
+        allFiles.forEach(f => {
+            if (f.subject) {
+                subjects.add(f.subject);
+                counts[f.subject] = (counts[f.subject] || 0) + 1;
+            } else {
+                counts.UNTAGGED += 1;
+            }
+        });
+
+        // 如果当前选中的筛选分类已不存在，自动切回 ALL
+        if (currentFilter !== 'ALL' && currentFilter !== 'UNTAGGED' && !subjects.has(currentFilter)) {
+            currentFilter = 'ALL';
+        }
+
+        let html = `<button class="filter-chip ${currentFilter === 'ALL' ? 'active' : ''}" onclick="setFilter('ALL')">全部 (${counts.ALL})</button>`;
+        subjects.forEach(sub => {
+            html += `<button class="filter-chip ${currentFilter === sub ? 'active' : ''}" onclick="setFilter('${escapeHtmlAttr(sub)}')">${escapeHtml(sub)} (${counts[sub]})</button>`;
+        });
+        if (counts.UNTAGGED > 0) {
+            html += `<button class="filter-chip ${currentFilter === 'UNTAGGED' ? 'active' : ''}" onclick="setFilter('UNTAGGED')">未分类 (${counts.UNTAGGED})</button>`;
+        }
+        filterBar.innerHTML = html;
+    }
+
+    function setFilter(filterVal) {
+        currentFilter = filterVal;
+        renderFilterBar();
+        renderFiles();
+    }
+
+    function renderFiles() {
+        const grid = document.getElementById('fileGrid');
+        const sortMode = document.getElementById('sortSelect').value;
+
+        // 1. 按科目筛选
+        let filtered = allFiles.filter(f => {
+            if (currentFilter === 'ALL') return true;
+            if (currentFilter === 'UNTAGGED') return !f.subject;
+            return f.subject === currentFilter;
+        });
+
+        // 2. 按时间或名称排序（默认最新时间在前）
+        filtered.sort((a, b) => {
+            if (sortMode === 'time-desc') return b.timestamp - a.timestamp;
+            if (sortMode === 'time-asc') return a.timestamp - b.timestamp;
+            return a.name.localeCompare(b.name, 'zh-CN');
+        });
+
+        document.getElementById('fileCount').textContent = filtered.length;
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<p style="color: #64748b; font-size: 14px;">当前筛选条件下暂无图表。</p>';
+            return;
+        }
+
+        grid.innerHTML = filtered.map(file => {
+            const liveUrl = `${PAGES_BASE}${encodeURIComponent(file.name)}`;
+            const sizeKB = (file.size / 1024).toFixed(1);
+            const timeStr = formatDateTime(file.isoTime);
+            const badgeHtml = file.subject
+                ? `<span class="subject-badge">${escapeHtml(file.subject)}</span>`
+                : `<span class="subject-badge untagged">未分类</span>`;
+            const noteHtml = file.note
+                ? `<div class="file-note">${escapeHtml(file.note)}</div>`
+                : '';
+
+            return `
+                <div class="card">
+                    <div>
+                        <div class="card-top">
+                            ${badgeHtml}
+                            <button class="edit-tag-btn" onclick="openEditModal('${escapeHtmlAttr(file.name)}')">编辑科目/备注</button>
+                        </div>
+                        <div class="file-name">${escapeHtml(file.name)}</div>
+                        ${noteHtml}
+                        <div class="file-meta">
+                            <span>时间：${timeStr}</span>
+                            <span>大小：${sizeKB} KB</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a class="btn btn-primary" href="${liveUrl}" target="_blank">打开页面</a>
+                        <button class="btn" onclick="copyLink('${liveUrl}')">复制 Notion 链接</button>
+                        <a class="btn" href="${file.download_url}" download="${escapeHtmlAttr(file.name)}" target="_blank">下载</a>
+                        <button class="btn btn-danger" onclick="deleteFile('${escapeHtmlAttr(file.name)}', '${file.sha}')">删除</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function escapeHtmlAttr(str) {
+        return String(str).replace(/\/g, '\\').replace(/'/g, "\'").replace(/"/g, '&quot;');
+    }
+
+    function openEditModal(fileName) {
+        editingFileName = fileName;
+        const current = metaMap[fileName] || {};
+        document.getElementById('modalFileName').textContent = fileName;
+        document.getElementById('modalSubjectInput').value = current.subject || '';
+        document.getElementById('modalNoteInput').value = current.note || '';
+        document.getElementById('editModal').classList.add('show');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').classList.remove('show');
+        editingFileName = '';
+    }
+
+    async function saveMetadataEdit() {
+        if (!editingFileName) return;
+        const subject = document.getElementById('modalSubjectInput').value.trim();
+        const note = document.getElementById('modalNoteInput').value.trim();
+        const prev = metaMap[editingFileName] || {};
+
+        metaMap[editingFileName] = {
+            subject,
+            note,
+            updatedAt: prev.updatedAt || new Date().toISOString()
+        };
+
+        try {
+            await saveMetaFile(`Update metadata for ${editingFileName}`);
+            closeEditModal();
+            await fetchFiles();
+        } catch (err) {
+            alert(err.message);
+        }
+    }
+
     function copyLink(url) {
         navigator.clipboard.writeText(url).then(() => {
-            alert('链接已复制：' + url + '\n可以直接粘贴到 Notion 的 /embed 中！');
+            alert('链接已复制：' + url + '
+可以直接粘贴到 Notion 的 /embed 中！');
         }).catch(() => {
             prompt('请手动复制下方链接：', url);
         });
@@ -281,7 +765,7 @@
         const url = `${API_BASE}${encodeURIComponent(file.name)}`;
 
         let sha = null;
-        const checkRes = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
+        const checkRes = await fetch(url, { headers: getAuthHeaders() });
         if (checkRes.ok) {
             const existing = await checkRes.json();
             sha = existing.sha;
@@ -296,10 +780,7 @@
 
         const putRes = await fetch(url, {
             method: 'PUT',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
+            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify(body)
         });
 
@@ -307,6 +788,16 @@
             const errData = await putRes.json();
             throw new Error(errData.message || '上传失败，请检查 Token 是否勾选了 Contents: Read and write');
         }
+
+        // 同步保存该文件的科目与备注到 diagrams_meta.json
+        const subject = getSelectedUploadSubject();
+        const note = document.getElementById('uploadNoteInput').value.trim();
+        metaMap[file.name] = {
+            subject,
+            note,
+            updatedAt: new Date().toISOString()
+        };
+        await saveMetaFile(`Add metadata for ${file.name}`);
 
         const liveUrl = `${PAGES_BASE}${encodeURIComponent(file.name)}`;
         navigator.clipboard.writeText(liveUrl).catch(() => {});
@@ -323,10 +814,7 @@
 
         const res = await fetch(`${API_BASE}${encodeURIComponent(fileName)}`, {
             method: 'DELETE',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
+            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({
                 message: `Delete ${fileName}`,
                 sha: sha,
@@ -334,6 +822,10 @@
             })
         });
         if (res.ok) {
+            if (metaMap[fileName]) {
+                delete metaMap[fileName];
+                try { await saveMetaFile(`Remove metadata for ${fileName}`); } catch (e) {}
+            }
             fetchFiles();
         } else {
             alert('删除失败，请检查 Token 权限');
@@ -369,6 +861,7 @@
                 break;
             }
         }
+        document.getElementById('uploadNoteInput').value = '';
         fetchFiles();
     }
 
