@@ -1,4 +1,4 @@
-html_code = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -853,12 +853,3 @@ html_code = r'''<!DOCTYPE html>
 </script>
 </body>
 </html>
-'''
-
-with open('index.html', 'w', encoding='utf-8') as f:
-    f.write(html_code)
-
-assert '/\\/g' not in html_code
-assert '\\n可以直接粘贴' in html_code
-print("Generated clean index.html successfully!")
-
