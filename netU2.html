@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计算机网络第二章 · 物理层核心知识全景思维导图</title>
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-subtle: #E2E8F0;
+      --accent-blue: #2563EB;
+      --accent-blue-light: #EFF6FF;
+      --accent-teal: #0D9488;
+      --accent-teal-light: #F0FDFA;
+      --accent-slate: #334155;
+      --accent-slate-light: #F1F5F9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .page-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-secondary {
+      background: var(--accent-blue-light);
+      color: var(--accent-blue);
+      border-color: #BFDBFE;
+    }
+
+    .btn-secondary:hover {
+      background: #DBEAFE;
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: #1E293B;
+    }
+
+    .canvas-container {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-canvas);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .node-group {
+      transition: opacity 0.4s ease;
+    }
+
+    .packet-dot {
+      opacity: 0;
+    }
+
+    .animating .packet-dot {
+      opacity: 1;
+    }
+
+    .footer-note {
+      padding: 12px 28px;
+      border-top: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="toolbar">
+      <div class="title-group">
+        <h1>计算机网络 · 第二章 物理层（Physical Layer）</h1>
+        <p>王道 408 核心考点全景矢量导图 · 含奈氏准则与香农定理、数字编码波形、复用技术及物理层设备</p>
+      </div>
+      <div class="btn-group">
+        <button id="btnAnimate" class="btn-secondary" title="逐步展开分支并演示编码调制与比特流传输">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>播放结构与信号传输动画</span>
+        </button>
+        <button id="btnExport" class="btn-primary" title="生成 2880×2040 高清无损 PNG 笔记图片">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>导出 2x 高清 PNG 图片</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="canvas-container">
+      <!-- 精确 1440 x 1020 坐标系 SVG -->
+      <svg id="mindmapSvg" viewBox="0 0 1440 1020" width="1440" height="1020" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- 极简点阵底纹 -->
+          <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#E2E8F0" />
+          </pattern>
+
+          <!-- 精确箭头标记 -->
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB" />
+          </marker>
+          <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0D9488" />
+          </marker>
+          <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569" />
+          </marker>
+
+          <!-- 柔和卡片投影 -->
+          <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+            <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.05" />
+          </filter>
+        </defs>
+
+        <!-- 画布背景 -->
+        <rect x="0" y="0" width="1440" height="1020" fill="#FFFFFF" />
+        <rect x="0" y="0" width="1440" height="1020" fill="url(#dotGrid)" opacity="0.65" />
+
+        <!-- 顶部画布标题栏 -->
+        <g transform="translate(40, 32)">
+          <rect x="0" y="0" width="6" height="28" rx="3" fill="#0D9488" />
+          <text x="16" y="21" font-size="20" font-weight="700" fill="#0F172A" font-family="sans-serif">第二章 物理层（Physical Layer）· 408 核心知识图谱</text>
+          <text x="488" y="20" font-size="13" font-weight="500" fill="#64748B" font-family="sans-serif">Chapter 2: Physical Layer, Channel Capacity, Coding &amp; Multiplexing</text>
+        </g>
+
+        <!-- ==================== 连接线层 (精确贝塞尔与正交坐标) ==================== -->
+        <g id="linksLayer" fill="none" stroke-width="2">
+          <!-- 中心根节点 (x: 410..630, y: 470..560, center: 520, 515) -->
+
+          <!-- 1. 中心 -> 左侧分支1：基本概念与四大特性 (x=330, y=165) -->
+          <path class="link-path step-1" d="M 410 495 C 365 495, 375 165, 330 165" stroke="#334155" />
+          <!-- 2. 中心 -> 左侧分支2：传输介质特性对比 (x=330, y=460) -->
+          <path class="link-path step-1" d="M 410 515 L 330 460" stroke="#334155" />
+          <!-- 3. 中心 -> 左侧分支3：物理层中继设备 (x=330, y=795) -->
+          <path class="link-path step-1" d="M 410 535 C 365 535, 375 795, 330 795" stroke="#0D9488" />
+
+          <!-- 4. 中心 -> 右侧分支1：数据通信基础与两大极限公式 (x=710, y=260) -->
+          <path class="link-path step-2" d="M 630 500 C 675 500, 665 260, 710 260" stroke="#2563EB" />
+          <!-- 5. 中心 -> 右侧分支2：编码调制波形与信道复用 (x=710, y=725) -->
+          <path class="link-path step-2" d="M 630 530 C 675 530, 665 725, 710 725" stroke="#0D9488" />
+        </g>
+
+        <!-- ==================== 中心核心枢纽节点 ==================== -->
+        <g id="rootNode" class="node-group step-0" transform="translate(410, 470)" filter="url(#cardShadow)">
+          <rect x="0" y="0" width="220" height="90" rx="14" fill="#0F172A" />
+          <rect x="12" y="12" width="196" height="66" rx="9" fill="none" stroke="#334155" stroke-width="1" />
+          <text x="110" y="40" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">第 2 章 · 物理层</text>
+          <text x="110" y="63" text-anchor="middle" font-size="12" font-weight="500" fill="#94A3B8">透明传输比特流 · 屏蔽介质差异</text>
+        </g>
+
+        <!-- ==================== 左侧分支 1：基本概念与四大特性 (x:40..330, y:80..265) ==================== -->
+        <g class="node-group step-1" transform="translate(40, 80)" filter="url(#cardShadow)">
+          <rect x="0" y="0" width="290" height="185" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+          <path d="M 0 12 A 12 12 0 0 1 12 0 L 278 0 A 12 12 0 0 1 290 12 L 290 38 L 0 38 Z" fill="#F1F5F9" />
+          <circle cx="18" cy="19" r="5" fill="#334155" />
+          <text x="32" y="24" font-size="14" font-weight="700" fill="#0F172A">1. 物理层接口四大特性</text>
+
+          <text x="16" y="62" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">· 机械特性：</tspan>接口形状、尺寸、引脚数与排列</text>
+          <text x="16" y="86" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">· 电气特性：</tspan>各条线上出现的电压范围与阻抗</text>
+          <text x="16" y="110" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">· 功能特性：</tspan>某条线上某一电平代表的物理意义</text>
+          <text x="16" y="134" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">· 规程特性：</tspan>不同功能各种可能事件的出现顺序</text>
+
+          <line x1="16" y1="148" x2="274" y2="148" stroke="#E2E8F0" />
+          <text x="16" y="168" font-size="11.5" font-weight="600" fill="#2563EB">单工（单向） | 半双工（双向交替） | 全双工（双向同时）</text>
+        </g>
+
+        <!-- ==================== 左侧分支 2：传输介质分类与特性 (x:40..330, y:290..625) ==================== -->
+        <g class="node-group step-1" transform="translate(40, 290)" filter="url(#cardShadow)">
+          <rect x="0" y="0" width="290" height="335" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+          <path d="M 0 12 A 12 12 0 0 1 12 0 L 278 0 A 12 12 0 0 1 290 12 L 290 38 L 0 38 Z" fill="#F1F5F9" />
+          <circle cx="18" cy="19" r="5" fill="#334155" />
+          <text x="32" y="24" font-size="14" font-weight="700" fill="#0F172A">2. 传输介质（导向 vs 非导向）</text>
+
+          <!-- 导向型 -->
+          <text x="16" y="60" font-size="12.5" font-weight="700" fill="#2563EB">① 导向型传输介质（有线固体媒介）</text>
+          <rect x="14" y="70" width="262" height="58" rx="6" fill="#F8FAFC" stroke="#E2E8F0" />
+          <text x="22" y="88" font-size="11.5" font-weight="700" fill="#0F172A">· 双绞线（UTP / STP）：</text>
+          <text x="28" y="105" font-size="11" fill="#475569">绞合抵消电磁干扰；距离远需加放大器/中继器</text>
+          <text x="28" y="121" font-size="11" fill="#475569">（注意：基带传输以太网直接传送数字方波）</text>
+
+          <rect x="14" y="136" width="262" height="92" rx="6" fill="#F0FDFA" stroke="#99F6E4" />
+          <text x="22" y="154" font-size="11.5" font-weight="700" fill="#115E59">· 光纤（利用光的全反射原理）：</text>
+          <text x="28" y="172" font-size="11" fill="#0F172A"><tspan font-weight="700">多模光纤：</tspan>多条不同角度光线，适合近距离传输</text>
+          <text x="28" y="189" font-size="11" fill="#0F172A"><tspan font-weight="700">单模光纤：</tspan>纤芯极细（一束光），衰减小、适合远距</text>
+          <text x="28" y="206" font-size="11" fill="#0D9488">特点：通信容量极大、抗雷电与电磁干扰、保密性好</text>
+          <text x="28" y="221" font-size="11" fill="#475569">（同轴电缆：基带同轴用于局域网，宽带用于有线电视）</text>
+
+          <!-- 非导向型 -->
+          <text x="16" y="248" font-size="12.5" font-weight="700" fill="#334155">② 非导向型传输介质（无线自由空间）</text>
+          <rect x="14" y="258" width="262" height="62" rx="6" fill="#F8FAFC" stroke="#E2E8F0" />
+          <text x="22" y="276" font-size="11" fill="#475569">· 无线电波（全向传播，穿透力强，如 Wi-Fi）</text>
+          <text x="22" y="294" font-size="11" fill="#475569">· 微波（直线传播，频带宽，地面接力/卫星通信）</text>
+          <text x="22" y="312" font-size="11" fill="#475569">· 红外线 / 激光（点对点直线，不可穿墙）</text>
+        </g>
+
+        <!-- ==================== 左侧分支 3：物理层设备（集线器与中继器） (x:40..330, y:650..975) ==================== -->
+        <g class="node-group step-1" transform="translate(40, 650)" filter="url(#cardShadow)">
+          <rect x="0" y="0" width="290" height="325" rx="12" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5" />
+          <path d="M 0 12 A 12 12 0 0 1 12 0 L 278 0 A 12 12 0 0 1 290 12 L 290 38 L 0 38 Z" fill="#F0FDFA" />
+          <circle cx="18" cy="19" r="5" fill="#0D9488" />
+          <text x="32" y="24" font-size="14" font-weight="700" fill="#0F172A">3. 物理层设备（易错高频考点）</text>
+
+          <!-- 中继器 -->
+          <rect x="14" y="50" width="262" height="86" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+          <text x="24" y="70" font-size="12.5" font-weight="700" fill="#0F172A">① 中继器（Repeater · 只有两个端口）</text>
+          <text x="24" y="89" font-size="11.5" fill="#475569">· 原理：对衰减的数字信号进行<tspan font-weight="700" fill="#2563EB">再生与整形放大</tspan></text>
+          <text x="24" y="107" font-size="11.5" fill="#475569">· 注意：不是简单模拟放大（否则噪声也会一起放大）</text>
+          <text x="24" y="125" font-size="11" fill="#64748B">· 5-4-3 规则：以太网串联中继器最多不超过 4 个</text>
+
+          <!-- 集线器 Hub -->
+          <rect x="14" y="146" width="262" height="164" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
+          <text x="24" y="166" font-size="12.5" font-weight="700" fill="#1E40AF">② 集线器（Hub · 多端口中继器）</text>
+          <text x="24" y="185" font-size="11.5" fill="#1E3A8A">· 工作机制：任一端口收到信号，立即<tspan font-weight="700">广播</tspan>到所有</text>
+          <text x="32" y="201" font-size="11.5" fill="#1E3A8A">其他端口，不识别 MAC 地址、无缓存功能。</text>
+          <text x="24" y="220" font-size="11.5" fill="#1E3A8A">· 冲突域与广播域：所有端口属于<tspan font-weight="700" fill="#2563EB">同一个冲突域</tspan></text>
+          <text x="32" y="236" font-size="11.5" fill="#1E3A8A">和<tspan font-weight="700" fill="#2563EB">同一个广播域</tspan>，只能工作在<tspan font-weight="700">半双工</tspan>模式。</text>
+          <line x1="24" y1="248" x2="264" y2="248" stroke="#BFDBFE" />
+          <text x="24" y="267" font-size="11.5" font-weight="700" fill="#1E40AF">· 带宽平分公式（必考）：</text>
+          <text x="24" y="285" font-size="11.5" fill="#1E3A8A">总带宽为 B 的集线器连 N 台主机，每台平均</text>
+          <text x="24" y="301" font-size="11.5" font-weight="700" fill="#2563EB">可用带宽 = B / N（对比交换机独占带宽 B）</text>
+        </g>
+
+        <!-- ==================== 右侧分支 1：数据通信基础与两大极限公式 (x:710..1400, y:80..480) ==================== -->
+        <g class="node-group step-2" transform="translate(710, 80)" filter="url(#cardShadow)">
+          <rect x="0" y="0" width="690" height="400" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5" />
+          <path d="M 0 12 A 12 12 0 0 1 12 0 L 678 0 A 12 12 0 0 1 690 12 L 690 38 L 0 38 Z" fill="#EFF6FF" />
+          <circle cx="18" cy="19" r="5" fill="#2563EB" />
+          <text x="32" y="24" font-size="14" font-weight="700" fill="#0F172A">4. 数据通信基础与信道极限容量公式（408 必考计算）</text>
+          <text x="674" y="23" text-anchor="end" font-size="11.5" font-weight="600" fill="#2563EB">基带传输（直接传数字信号） vs 宽带传输（调制到高频载波）</text>
+
+          <!-- 上排左：码元、波特率与比特率换算 -->
+          <rect x="16" y="50" width="322" height="145" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+          <text x="28" y="71" font-size="13" font-weight="700" fill="#0F172A">A. 码元、波特率与比特率换算</text>
+          <text x="28" y="93" font-size="12" fill="#475569">· 码元（Symbol）：固定时长数字脉冲波形（基本单元）</text>
+          <text x="28" y="113" font-size="12" fill="#475569">· 码元传输速率（波特率）：每秒传送码元数，单位 <tspan font-weight="700" fill="#0F172A">Baud</tspan></text>
+          <text x="28" y="133" font-size="12" fill="#475569">· 信息传输速率（比特率）：每秒传送比特数，单位 <tspan font-weight="700" fill="#0F172A">bit/s</tspan></text>
+          <rect x="28" y="145" width="298" height="38" rx="6" fill="#EFF6FF" stroke="#BFDBFE" />
+          <text x="177" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#1E40AF" font-family="Consolas, monospace">比特率 = 波特率 × log₂(V)   (V 为进制/电平数)</text>
+
+          <!-- 上排右：信噪比 dB 换算陷阱 -->
+          <rect x="352" y="50" width="322" height="145" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+          <text x="364" y="71" font-size="13" font-weight="700" fill="#0F172A">B. 信噪比（S/N）与分贝（dB）换算避坑</text>
+          <text x="364" y="93" font-size="12" fill="#475569">· 题干若直接给无单位比值（如 S/N = 1000），直接代入；</text>
+          <text x="364" y="113" font-size="12" font-weight="600" fill="#2563EB">· 若题干给分贝值（如 30 dB），必须先还原 S/N 比值！</text>
+          <rect x="364" y="128" width="298" height="55" rx="6" fill="#F0FDFA" stroke="#99F6E4" />
+          <text x="513" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#115E59" font-family="Consolas, monospace">信噪比(dB) = 10 × log₁₀(S / N)</text>
+          <text x="513" y="170" text-anchor="middle" font-size="11.5" fill="#0D9488">速记：10 dB → S/N=10  |  20 dB → 100  |  30 dB → 1000</text>
+
+          <!-- 下排双柱：奈奎斯特定理 vs 香农定理 -->
+          <g transform="translate(16, 208)">
+            <!-- 奈奎斯特定理 -->
+            <rect x="0" y="0" width="322" height="176" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4" />
+            <rect x="0" y="0" width="322" height="32" rx="8" fill="#EFF6FF" />
+            <text x="161" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#1E40AF">1. 奈奎斯特定理（理想无噪声信道）</text>
+
+            <rect x="16" y="42" width="290" height="36" rx="6" fill="#EFF6FF" />
+            <text x="161" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A8A" font-family="Consolas, monospace">C_max = 2W × log₂(V)  (bit/s)</text>
+
+            <text x="16" y="98" font-size="11.5" fill="#334155">· <tspan font-weight="700">W</tspan>：理想低通信道带宽（单位 Hz）</text>
+            <text x="16" y="117" font-size="11.5" fill="#334155">· <tspan font-weight="700">2W</tspan>：无码间串扰的<tspan font-weight="700" fill="#2563EB">极限波特率（2W Baud）</tspan></text>
+            <text x="16" y="136" font-size="11.5" fill="#334155">· <tspan font-weight="700">V</tspan>：每个码元离散电平数目（状态数）</text>
+            <text x="16" y="158" font-size="11" font-weight="600" fill="#64748B">★ 结论：无噪条件下提高 V 可无限增大速率</text>
+
+            <!-- 香农定理 -->
+            <rect x="336" y="0" width="322" height="176" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4" />
+            <rect x="336" y="0" width="322" height="32" rx="8" fill="#F0FDFA" />
+            <text x="497" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#115E59">2. 香农定理（高斯白噪声干扰信道）</text>
+
+            <rect x="352" y="42" width="290" height="36" rx="6" fill="#F0FDFA" />
+            <text x="497" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#115E59" font-family="Consolas, monospace">C_max = W × log₂(1 + S/N)  (bit/s)</text>
+
+            <text x="352" y="98" font-size="11.5" fill="#334155">· <tspan font-weight="700">W</tspan>：信道带宽（Hz）；<tspan font-weight="700">S/N</tspan>：信噪比（无单位）</text>
+            <text x="352" y="117" font-size="11.5" fill="#334155">· 给定 W 与 S/N 时，信息传输速率存在绝对上限</text>
+            <text x="352" y="136" font-size="11.5" font-weight="700" fill="#0D9488">· 联合考题：同时给出 W、V、S/N 时，必须分别</text>
+            <text x="360" y="155" font-size="11.5" font-weight="700" fill="#0D9488">算出奈氏与香农上限，取两者中的【较小值】！</text>
+          </g>
+        </g>
+
+        <!-- ==================== 右侧分支 2：编码与调制波形图 + 信道复用技术 (x:710..1400, y:505..975) ==================== -->
+        <g class="node-group step-2" transform="translate(710, 505)" filter="url(#cardShadow)">
+          <rect x="0" y="0" width="690" height="470" rx="12" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5" />
+          <path d="M 0 12 A 12 12 0 0 1 12 0 L 678 0 A 12 12 0 0 1 690 12 L 690 38 L 0 38 Z" fill="#F0FDFA" />
+          <circle cx="18" cy="19" r="5" fill="#0D9488" />
+          <text x="32" y="24" font-size="14" font-weight="700" fill="#0F172A">5. 编码与调制波形对比 + 四大信道复用技术</text>
+
+          <!-- 左侧：常用数字编码波形精确矢量图 (比特流 1 0 1 1 0) (x:16..375) -->
+          <g transform="translate(16, 50)">
+            <rect x="0" y="0" width="364" height="404" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+            <text x="182" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">数字数据 → 数字信号：四大编码波形对比（示例：1 0 1 1 0）</text>
+
+            <!-- 比特位刻度列标题 (起始 x=115, 每位宽 46px: 115..161, 161..207, 207..253, 253..299, 299..345) -->
+            <g font-size="12.5" font-weight="700" fill="#2563EB" text-anchor="middle">
+              <text x="138" y="44">1</text>
+              <text x="184" y="44">0</text>
+              <text x="230" y="44">1</text>
+              <text x="276" y="44">1</text>
+              <text x="322" y="44">0</text>
+            </g>
+
+            <!-- 垂直虚线网格 -->
+            <g stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3">
+              <line x1="115" y1="50" x2="115" y2="335" />
+              <line x1="161" y1="50" x2="161" y2="335" />
+              <line x1="207" y1="50" x2="207" y2="335" />
+              <line x1="253" y1="50" x2="253" y2="335" />
+              <line x1="299" y1="50" x2="299" y2="335" />
+              <line x1="345" y1="50" x2="345" y2="335" />
+            </g>
+
+            <!-- 1. 不归零编码 NRZ (y=60..95) -->
+            <text x="12" y="75" font-size="11.5" font-weight="700" fill="#0F172A">1. 不归零 (NRZ)</text>
+            <text x="12" y="90" font-size="10" fill="#64748B">无自同步需时钟线</text>
+            <path d="M 115 62 L 161 62 L 161 92 L 207 92 L 207 62 L 299 62 L 299 92 L 345 92" fill="none" stroke="#334155" stroke-width="2.2" />
+
+            <!-- 2. 归零编码 RZ (y=118..153) -->
+            <text x="12" y="133" font-size="11.5" font-weight="700" fill="#0F172A">2. 归零码 (RZ)</text>
+            <text x="12" y="148" font-size="10" fill="#64748B">码元中间必归零电平</text>
+            <path d="M 115 118 L 138 118 L 138 135 L 161 135 L 161 152 L 184 152 L 184 135 L 207 135 L 207 118 L 230 118 L 230 135 L 253 135 L 253 118 L 276 118 L 276 135 L 299 135 L 299 152 L 322 152 L 322 135 L 345 135" fill="none" stroke="#475569" stroke-width="2" />
+
+            <!-- 3. 曼彻斯特编码 (y=176..211) 高->低为1，低->高为0 -->
+            <text x="12" y="191" font-size="11.5" font-weight="700" fill="#2563EB">3. 曼彻斯特编码</text>
+            <text x="12" y="206" font-size="10" fill="#3B82F6">以太网 · 自同步 · 2倍频</text>
+            <path d="M 115 178 L 138 178 L 138 208 L 161 208 L 184 208 L 184 178 L 207 178 L 230 178 L 230 208 L 253 208 L 253 178 L 276 178 L 276 208 L 299 208 L 322 208 L 322 178 L 345 178" fill="none" stroke="#2563EB" stroke-width="2.3" />
+
+            <!-- 4. 差分曼彻斯特编码 (y=234..269) 边界跳变为0，边界不跳为1（假设初始高位） -->
+            <text x="12" y="249" font-size="11.5" font-weight="700" fill="#0D9488">4. 差分曼彻斯特</text>
+            <text x="12" y="264" font-size="10" fill="#0D9488">令牌环网 · 抗干扰强</text>
+            <path d="M 115 236 L 138 236 L 138 266 L 161 266 L 161 236 L 184 236 L 184 266 L 207 266 L 230 266 L 230 236 L 253 236 L 276 236 L 276 266 L 299 266 L 299 236 L 322 236 L 322 266 L 345 266" fill="none" stroke="#0D9488" stroke-width="2.3" />
+
+            <!-- 底部调制方法速记框 -->
+            <rect x="12" y="284" width="340" height="108" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
+            <text x="22" y="303" font-size="11.5" font-weight="700" fill="#0F172A">· 数字调制（数字数据 → 模拟信号）与 PCM 编码</text>
+            <text x="22" y="322" font-size="11" fill="#475569">1. 调幅 ASK | 调频 FSK | 调相 PSK | 正交振幅调制 QAM</text>
+            <text x="22" y="340" font-size="11" font-weight="600" fill="#2563EB">   （QAM-16 代表每个码元含 16 种状态，即 4 bit/码元）</text>
+            <text x="22" y="359" font-size="11" fill="#475569">2. 模拟信号数字化（PCM 脉冲编码调制三步曲）：</text>
+            <text x="22" y="377" font-size="11" font-weight="600" fill="#0D9488">   采样（频率 f_采样 ≥ 2 f_最高） → 量化 → 编码</text>
+
+            <!-- 信号传输动画圆点 -->
+            <circle id="signalDot" class="packet-dot" cx="115" cy="193" r="6" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" />
+          </g>
+
+          <!-- 右侧：四大信道复用技术对比 (x:394..674) -->
+          <g transform="translate(394, 50)">
+            <rect x="0" y="0" width="280" height="404" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+            <text x="140" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">四大信道复用技术（共享物理信道）</text>
+
+            <!-- FDM -->
+            <rect x="12" y="36" width="256" height="78" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
+            <text x="22" y="55" font-size="12" font-weight="700" fill="#0F172A">① 频分复用（FDM）</text>
+            <text x="22" y="73" font-size="11" fill="#475569">· 按<tspan font-weight="700" fill="#2563EB">频率</tspan>划分互不重叠子频带（设保护带）</text>
+            <text x="22" y="90" font-size="11" fill="#475569">· 所有用户在<tspan font-weight="700">同样时间</tspan>占用不同带宽资源</text>
+            <text x="22" y="106" font-size="10.5" fill="#64748B">典型：有线电视、无线广播、传统模拟载波</text>
+
+            <!-- TDM & STDM -->
+            <rect x="12" y="122" width="256" height="92" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
+            <text x="22" y="141" font-size="12" font-weight="700" fill="#0F172A">② 时分复用（TDM）&amp; 统计时分（STDM）</text>
+            <text x="22" y="159" font-size="11" fill="#475569">· 同步 TDM：固定分配时隙，无数据时信道空闲</text>
+            <text x="22" y="177" font-size="11" font-weight="600" fill="#0D9488">· 统计 STDM（异步）：按需动态分配时隙，必须</text>
+            <text x="28" y="193" font-size="11" font-weight="600" fill="#0D9488">在数据中携带用户地址标识（集中器原理）</text>
+            <text x="22" y="208" font-size="10.5" fill="#64748B">所有用户在不同时间占用同样的频带宽度</text>
+
+            <!-- WDM -->
+            <rect x="12" y="222" width="256" height="58" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
+            <text x="22" y="241" font-size="12" font-weight="700" fill="#0F172A">③ 波分复用（WDM）</text>
+            <text x="22" y="259" font-size="11" fill="#475569">· 本质就是<tspan font-weight="700" fill="#2563EB">光的频分复用</tspan>，一根光纤同时传输</text>
+            <text x="28" y="274" font-size="11" fill="#475569">多路不同波长的光载波信号（合波器/分波器）</text>
+
+            <!-- CDM -->
+            <rect x="12" y="288" width="256" height="104" rx="6" fill="#EFF6FF" stroke="#BFDBFE" />
+            <text x="22" y="307" font-size="12" font-weight="700" fill="#1E40AF">④ 码分复用（CDM / CDMA · 必考计算）</text>
+            <text x="22" y="325" font-size="11" fill="#1E3A8A">· 各站分配唯一<tspan font-weight="700">正交 m 位码片序列</tspan>（内积为 0）</text>
+            <text x="22" y="343" font-size="11" fill="#1E3A8A">· 发送比特 1 传原码片，发送 0 传反码片</text>
+            <text x="22" y="361" font-size="11" font-weight="700" fill="#2563EB">· 接收端解码公式：规格化内积 (S · T) / m</text>
+            <text x="28" y="379" font-size="11" font-weight="600" fill="#1E40AF">结果 = +1（发 1） | -1（发 0） | 0（未发送）</text>
+          </g>
+        </g>
+
+        <!-- ==================== 底部全局易错对照条 (x:40..1400, y:1004) ==================== -->
+        <text x="40" y="1004" font-size="11.5" font-weight="600" fill="#475569">
+          ★ 408 物理层高频对比记忆：1. 曼彻斯特编码波特率 = 2 × 比特率（频带宽度加倍）；2. 集线器物理层转发无缓存且平分带宽；3. 香农公式与奈氏公式同时受限时必须取最小值！
+        </text>
+      </svg>
+    </div>
+
+    <footer class="footer-note">
+      <span>提示：点击上方「播放结构与信号传输动画」可演示分支逐级展开与曼彻斯特编码时钟跳变轨迹；导出 PNG 为 2 倍超清分辨率。</span>
+      <span>Computer Networks · Chapter 2 Physical Layer Map</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const svg = document.getElementById('mindmapSvg');
+      const btnAnimate = document.getElementById('btnAnimate');
+      const btnExport = document.getElementById('btnExport');
+      const signalDot = document.getElementById('signalDot');
+
+      let isAnimating = false;
+
+      btnAnimate.addEventListener('click', () => {
+        if (isAnimating) return;
+        isAnimating = true;
+        btnAnimate.disabled = true;
+        btnAnimate.querySelector('span').textContent = '正在演示编码与结构...';
+
+        const step1Els = svg.querySelectorAll('.step-1');
+        const step2Els = svg.querySelectorAll('.step-2');
+
+        step1Els.forEach(el => { el.style.opacity = '0.12'; });
+        step2Els.forEach(el => { el.style.opacity = '0.12'; });
+
+        setTimeout(() => {
+          step1Els.forEach(el => { el.style.opacity = '1'; });
+        }, 450);
+
+        setTimeout(() => {
+          step2Els.forEach(el => { el.style.opacity = '1'; });
+        }, 950);
+
+        // 沿曼彻斯特编码波形 (1 0 1 1 0) 精确跳变演示
+        setTimeout(() => {
+          svg.classList.add('animating');
+          const waypoints = [
+            { x: 115, y: 178 },
+            { x: 138, y: 178 },
+            { x: 138, y: 208 }, // 1: 高->低
+            { x: 161, y: 208 },
+            { x: 184, y: 208 },
+            { x: 184, y: 178 }, // 0: 低->高
+            { x: 207, y: 178 },
+            { x: 230, y: 178 },
+            { x: 230, y: 208 }, // 1: 高->低
+            { x: 253, y: 208 },
+            { x: 253, y: 178 }, // 边界跳变准备下一个 1
+            { x: 276, y: 178 },
+            { x: 276, y: 208 }, // 1: 高->低
+            { x: 299, y: 208 },
+            { x: 322, y: 208 },
+            { x: 322, y: 178 }, // 0: 低->高
+            { x: 345, y: 178 }
+          ];
+
+          let idx = 0;
+          signalDot.setAttribute('cx', waypoints[0].x);
+          signalDot.setAttribute('cy', waypoints[0].y);
+
+          const timer = setInterval(() => {
+            idx++;
+            if (idx >= waypoints.length) {
+              clearInterval(timer);
+              setTimeout(() => {
+                svg.classList.remove('animating');
+                isAnimating = false;
+                btnAnimate.disabled = false;
+                btnAnimate.querySelector('span').textContent = '播放结构与信号传输动画';
+              }, 600);
+              return;
+            }
+            signalDot.setAttribute('cx', waypoints[idx].x);
+            signalDot.setAttribute('cy', waypoints[idx].y);
+          }, 210);
+        }, 1450);
+      });
+
+      // 导出 2x 高清 PNG 图片
+      btnExport.addEventListener('click', () => {
+        const originalText = btnExport.querySelector('span').textContent;
+        btnExport.querySelector('span').textContent = '正在渲染 2x PNG...';
+        btnExport.disabled = true;
+
+        const clonedSvg = svg.cloneNode(true);
+        clonedSvg.classList.remove('animating');
+        clonedSvg.querySelectorAll('.step-1, .step-2').forEach(el => {
+          el.style.opacity = '1';
+        });
+        const dot = clonedSvg.querySelector('#signalDot');
+        if (dot) dot.remove();
+
+        const serializer = new XMLSerializer();
+        let svgString = serializer.serializeToString(clonedSvg);
+        if (!svgString.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+          svgString = svgString.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+
+        const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        img.onload = function () {
+          const scale = 2; // 2880 x 2040 超清分辨率
+          const width = 1440;
+          const height = 1020;
+          const canvas = document.createElement('canvas');
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          URL.revokeObjectURL(url);
+
+          canvas.toBlob((blob) => {
+            const downloadLink = document.createElement('a');
+            downloadLink.href = URL.createObjectURL(blob);
+            downloadLink.download = '计算机网络第二章_物理层思维导图_2x.png';
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+
+            btnExport.querySelector('span').textContent = originalText;
+            btnExport.disabled = false;
+          }, 'image/png');
+        };
+        img.src = url;
+      });
+    })();
+  </script>
+</body>
+</html>
