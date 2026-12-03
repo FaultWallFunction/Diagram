@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = r'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -110,10 +110,6 @@
         .subject-input {
             flex: 1;
             min-width: 180px;
-        }
-        .hint-text {
-            font-size: 12px;
-            color: var(--text-muted);
         }
 
         /* 拖拽上传区 */
@@ -402,7 +398,7 @@
     const META_FILE = 'diagrams_meta.json';
 
     let allFiles = [];
-    let metaMap = {}; // { "file.html": { subject: "计算机网络", note: "...", updatedAt: "ISO" } }
+    let metaMap = {};
     let metaFileSha = null;
     let currentFilter = 'ALL';
     let editingFileName = '';
@@ -465,7 +461,6 @@
         return sel;
     }
 
-    // UTF-8 安全的 Base64 编解码（支持中文科目与备注）
     function utf8ToBase64(str) {
         const bytes = new TextEncoder().encode(str);
         let bin = '';
@@ -480,7 +475,6 @@
         return new TextDecoder().decode(bytes);
     }
 
-    // 读取仓库中的 diagrams_meta.json（多端同步科目与备注）
     async function loadMetaFile() {
         metaMap = {};
         metaFileSha = null;
@@ -498,12 +492,10 @@
         }
     }
 
-    // 保存 diagrams_meta.json 回 GitHub 仓库
     async function saveMetaFile(commitMsg = 'Update diagram subjects & notes') {
         const token = getToken();
         if (!token) throw new Error('请先配置 GitHub Token 才能保存科目与备注');
 
-        // 先获取最新 sha 防止冲突
         const checkRes = await fetch(`${API_BASE}${META_FILE}?t=${Date.now()}`, { headers: getAuthHeaders() });
         if (checkRes.ok) {
             const latest = await checkRes.json();
@@ -531,7 +523,6 @@
         metaFileSha = saved.content.sha;
     }
 
-    // 查询单个文件的最近一次 Git 提交时间
     async function fetchFileCommitTime(fileName) {
         try {
             const res = await fetch(`${COMMITS_API}?path=${encodeURIComponent(fileName)}&per_page=1`, {
@@ -572,7 +563,6 @@
                 item.name.toLowerCase() !== META_FILE
             );
 
-            // 并发补充每个文件的最后提交时间戳（优先取 commit 时间，回退取 meta 记录时间）
             allFiles = await Promise.all(rawFiles.map(async (file) => {
                 const meta = metaMap[file.name] || {};
                 const commitDate = await fetchFileCommitTime(file.name);
@@ -607,14 +597,13 @@
             }
         });
 
-        // 如果当前选中的筛选分类已不存在，自动切回 ALL
         if (currentFilter !== 'ALL' && currentFilter !== 'UNTAGGED' && !subjects.has(currentFilter)) {
             currentFilter = 'ALL';
         }
 
         let html = `<button class="filter-chip ${currentFilter === 'ALL' ? 'active' : ''}" onclick="setFilter('ALL')">全部 (${counts.ALL})</button>`;
         subjects.forEach(sub => {
-            html += `<button class="filter-chip ${currentFilter === sub ? 'active' : ''}" onclick="setFilter('${escapeHtmlAttr(sub)}')">${escapeHtml(sub)} (${counts[sub]})</button>`;
+            html += `<button class="filter-chip ${currentFilter === sub ? 'active' : ''}" data-filter="${escapeHtml(sub)}" onclick="setFilter(this.dataset.filter)">${escapeHtml(sub)} (${counts[sub]})</button>`;
         });
         if (counts.UNTAGGED > 0) {
             html += `<button class="filter-chip ${currentFilter === 'UNTAGGED' ? 'active' : ''}" onclick="setFilter('UNTAGGED')">未分类 (${counts.UNTAGGED})</button>`;
@@ -632,14 +621,12 @@
         const grid = document.getElementById('fileGrid');
         const sortMode = document.getElementById('sortSelect').value;
 
-        // 1. 按科目筛选
         let filtered = allFiles.filter(f => {
             if (currentFilter === 'ALL') return true;
             if (currentFilter === 'UNTAGGED') return !f.subject;
             return f.subject === currentFilter;
         });
 
-        // 2. 按时间或名称排序（默认最新时间在前）
         filtered.sort((a, b) => {
             if (sortMode === 'time-desc') return b.timestamp - a.timestamp;
             if (sortMode === 'time-asc') return a.timestamp - b.timestamp;
@@ -657,6 +644,7 @@
             const liveUrl = `${PAGES_BASE}${encodeURIComponent(file.name)}`;
             const sizeKB = (file.size / 1024).toFixed(1);
             const timeStr = formatDateTime(file.isoTime);
+            const safeName = escapeHtml(file.name);
             const badgeHtml = file.subject
                 ? `<span class="subject-badge">${escapeHtml(file.subject)}</span>`
                 : `<span class="subject-badge untagged">未分类</span>`;
@@ -669,9 +657,9 @@
                     <div>
                         <div class="card-top">
                             ${badgeHtml}
-                            <button class="edit-tag-btn" onclick="openEditModal('${escapeHtmlAttr(file.name)}')">编辑科目/备注</button>
+                            <button class="edit-tag-btn" data-file="${safeName}" onclick="openEditModal(this.dataset.file)">编辑科目/备注</button>
                         </div>
-                        <div class="file-name">${escapeHtml(file.name)}</div>
+                        <div class="file-name">${safeName}</div>
                         ${noteHtml}
                         <div class="file-meta">
                             <span>时间：${timeStr}</span>
@@ -680,9 +668,9 @@
                     </div>
                     <div class="card-actions">
                         <a class="btn btn-primary" href="${liveUrl}" target="_blank">打开页面</a>
-                        <button class="btn" onclick="copyLink('${liveUrl}')">复制 Notion 链接</button>
-                        <a class="btn" href="${file.download_url}" download="${escapeHtmlAttr(file.name)}" target="_blank">下载</a>
-                        <button class="btn btn-danger" onclick="deleteFile('${escapeHtmlAttr(file.name)}', '${file.sha}')">删除</button>
+                        <button class="btn" data-url="${liveUrl}" onclick="copyLink(this.dataset.url)">复制 Notion 链接</button>
+                        <a class="btn" href="${file.download_url}" download="${safeName}" target="_blank">下载</a>
+                        <button class="btn btn-danger" data-file="${safeName}" data-sha="${file.sha}" onclick="deleteFile(this.dataset.file, this.dataset.sha)">删除</button>
                     </div>
                 </div>
             `;
@@ -694,11 +682,8 @@
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
-    }
-
-    function escapeHtmlAttr(str) {
-        return String(str).replace(/\/g, '\\').replace(/'/g, "\'").replace(/"/g, '&quot;');
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function openEditModal(fileName) {
@@ -738,8 +723,7 @@
 
     function copyLink(url) {
         navigator.clipboard.writeText(url).then(() => {
-            alert('链接已复制：' + url + '
-可以直接粘贴到 Notion 的 /embed 中！');
+            alert('链接已复制：' + url + '\n可以直接粘贴到 Notion 的 /embed 中！');
         }).catch(() => {
             prompt('请手动复制下方链接：', url);
         });
@@ -789,7 +773,6 @@
             throw new Error(errData.message || '上传失败，请检查 Token 是否勾选了 Contents: Read and write');
         }
 
-        // 同步保存该文件的科目与备注到 diagrams_meta.json
         const subject = getSelectedUploadSubject();
         const note = document.getElementById('uploadNoteInput').value.trim();
         metaMap[file.name] = {
@@ -870,3 +853,12 @@
 </script>
 </body>
 </html>
+'''
+
+with open('index.html', 'w', encoding='utf-8') as f:
+    f.write(html_code)
+
+assert '/\\/g' not in html_code
+assert '\\n可以直接粘贴' in html_code
+print("Generated clean index.html successfully!")
+
