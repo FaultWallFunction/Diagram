@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows 网络设置与控制面板 · 计网协议栈互动实验室</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #94a3b8;
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --primary-border: #bfdbfe;
+    --accent-l1: #0ea5e9;
+    --accent-l2: #8b5cf6;
+    --accent-l3: #10b981;
+    --accent-l4: #f59e0b;
+    --accent-l7: #ec4899;
+    --danger: #ef4444;
+    --success: #16a34a;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --radius: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg);
+    color: var(--text-main);
+    line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid #334155;
+  }
+
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  .badge-top {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+
+  header p {
+    color: #cbd5e1;
+    font-size: 14px;
+    max-width: 780px;
+  }
+
+  /* Navigation Tabs */
+  .nav-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    padding: 10px 24px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-sub);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab-btn:hover {
+    background: var(--surface-2);
+    color: var(--text-main);
+  }
+
+  .tab-btn.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary-border);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1180px;
+    margin: 24px auto 60px;
+    padding: 0 24px;
+  }
+
+  .tab-panel {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Section Title */
+  .sec-intro {
+    margin-bottom: 20px;
+  }
+
+  .sec-intro h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .sec-intro p {
+    font-size: 14px;
+    color: var(--text-sub);
+  }
+
+  /* Layer Pills */
+  .layer-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: #fff;
+    vertical-align: middle;
+  }
+  .l1 { background: var(--accent-l1); }
+  .l2 { background: var(--accent-l2); }
+  .l3 { background: var(--accent-l3); }
+  .l4 { background: var(--accent-l4); }
+  .l7 { background: var(--accent-l7); }
+
+  /* ================= TAB 1: Control Panel Explorer ================= */
+  .explorer-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .explorer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cp-sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cp-group-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin: 10px 8px 6px;
+  }
+
+  .cp-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    transition: all 0.15s;
+  }
+
+  .cp-item:hover {
+    background: var(--surface-2);
+  }
+
+  .cp-item.active {
+    background: var(--primary-light);
+    border-color: var(--primary-border);
+  }
+
+  .cp-item-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .cp-item.active .cp-item-name {
+    color: var(--primary);
+  }
+
+  .cp-item-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .cp-detail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cp-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+
+  .cp-header h3 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .cp-path {
+    display: inline-block;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+    background: var(--surface-2);
+    color: var(--text-sub);
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-top: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .info-block {
+    margin-bottom: 18px;
+  }
+
+  .info-block h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .info-block p, .info-block li {
+    font-size: 14px;
+    color: var(--text-sub);
+  }
+
+  .info-block ul {
+    padding-left: 18px;
+  }
+
+  .info-block li {
+    margin-bottom: 5px;
+  }
+
+  .cmd-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-top: 8px;
+    overflow-x: auto;
+  }
+
+  .cmd-comment {
+    color: #64748b;
+  }
+
+  /* ================= TAB 2: IPv4 Config Simulator ================= */
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .sim-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Classic Windows Dialog Mockup */
+  .win-dialog {
+    background: #f0f0f0;
+    border: 1px solid #999;
+    border-radius: 6px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 13px;
+    color: #111;
+    overflow: hidden;
+  }
+
+  .win-titlebar {
+    background: #fff;
+    padding: 8px 12px;
+    border-bottom: 1px solid #dcdcdc;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .win-body {
+    padding: 16px;
+  }
+
+  .win-group {
+    border: 1px solid #d0d0d0;
+    background: #fafafa;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .win-radio-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .win-field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 8px 0 8px 20px;
+  }
+
+  .win-field-row label {
+    color: #333;
+  }
+
+  .win-input {
+    width: 155px;
+    padding: 4px 8px;
+    border: 1px solid #ababab;
+    background: #fff;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    border-radius: 2px;
+  }
+
+  .win-input:disabled {
+    background: #e9e9e9;
+    color: #888;
+  }
+
+  .win-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .preset-btn {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .preset-btn:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Live Diagnosis Dashboard */
+  .diag-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .status-banner {
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    border-left: 4px solid var(--success);
+    background: #f0fdf4;
+  }
+
+  .status-banner.warn {
+    border-left-color: #f59e0b;
+    background: #fffbeb;
+  }
+
+  .status-banner.err {
+    border-left-color: var(--danger);
+    background: #fef2f2;
+  }
+
+  .status-banner h4 {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .status-banner p {
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .calc-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 8px;
+  }
+
+  .calc-card .label {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+
+  .calc-card .val {
+    font-family: Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* ================= TAB 3: Adapter & Architecture ================= */
+  .adapter-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .ad-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s;
+  }
+
+  .ad-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .ad-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--text-sub);
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+
+  .ad-card h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+
+  .ad-card p {
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  .svg-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+  }
+
+  /* ================= TAB 4: Troubleshooting Quiz ================= */
+  .quiz-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .quiz-q {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-opt {
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+
+  .quiz-opt.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    font-weight: 600;
+  }
+
+  .quiz-opt.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+  }
+
+  .quiz-exp {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border-left: 3px solid var(--primary);
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge-top">408 计网 × Windows 操作系统实战手册</div>
+    <h1>Windows 网络设置与控制面板 · 协议栈互动图鉴</h1>
+    <p>把操作系统界面里的每一个按钮、输入框和虚拟网卡，精准映射回《计算机网络》与《图解 TCP/IP》的五层协议栈原理。</p>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)">1. 控制面板与设置全景拆解</button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)">2. IPv4 属性弹窗互动实验室</button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)">3. 虚拟网卡与代理架构透视</button>
+    <button class="tab-btn" onclick="switchTab('tab4', this)">4. 故障排查实战自测</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1 ==================== -->
+  <section id="tab1" class="tab-panel active">
+    <div class="sec-intro">
+      <h2>点击左侧面板入口，查看它到底在修改协议栈的哪一层</h2>
+      <p>Windows 把网络功能分散在现代“设置（Settings）”和传统“控制面板（ncpa.cpl / inetcpl.cpl）”中，本质上都是在配置内核 TCP/IP 协议栈参数。</p>
+    </div>
+
+    <div class="explorer-grid">
+      <div class="cp-sidebar">
+        <div class="cp-group-title">控制面板 · 网络和共享中心</div>
+        <button class="cp-item active" onclick="selectCpItem('adapter', this)">
+          <div>
+            <span class="cp-item-name">更改适配器设置 (ncpa.cpl)</span>
+            <span class="cp-item-sub">物理网卡 / 虚拟网卡 / 启用与禁用</span>
+          </div>
+          <span class="layer-pill l1">L1~L2</span>
+        </button>
+        <button class="cp-item" onclick="selectCpItem('status', this)">
+          <div>
+            <span class="cp-item-name">WLAN / 以太网“状态”与“详细信息”</span>
+            <span class="cp-item-sub">连接速度 / 物理地址 / 租约时间</span>
+          </div>
+          <span class="layer-pill l2">L2~L3</span>
+        </button>
+        <button class="cp-item" onclick="selectCpItem('ipv4', this)">
+          <div>
+            <span class="cp-item-name">IPv4 协议属性 (TCP/IPv4)</span>
+            <span class="cp-item-sub">IP / 子网掩码 / 默认网关 / DNS</span>
+          </div>
+          <span class="layer-pill l3">L3 / L7</span>
+        </button>
+        <button class="cp-item" onclick="selectCpItem('nic_adv', this)">
+          <div>
+            <span class="cp-item-name">网卡“配置” → 高级硬件参数</span>
+            <span class="cp-item-sub">双工模式 / MAC修改 / 巨型帧MTU</span>
+          </div>
+          <span class="layer-pill l1">L1 / L2</span>
+        </button>
+
+        <div class="cp-group-title">Windows 设置 & Internet 选项</div>
+        <button class="cp-item" onclick="selectCpItem('proxy', this)">
+          <div>
+            <span class="cp-item-name">网络和 Internet → 代理 (Proxy)</span>
+            <span class="cp-item-sub">系统代理 / PAC脚本 / 本地回环端口</span>
+          </div>
+          <span class="layer-pill l4">L4~L7</span>
+        </button>
+        <button class="cp-item" onclick="selectCpItem('firewall', this)">
+          <div>
+            <span class="cp-item-name">Windows Defender 防火墙</span>
+            <span class="cp-item-sub">公用 vs 专用网络 / 端口入站规则</span>
+          </div>
+          <span class="layer-pill l4">L3~L4</span>
+        </button>
+        <button class="cp-item" onclick="selectCpItem('reset', this)">
+          <div>
+            <span class="cp-item-name">高级网络设置 → 网络重置</span>
+            <span class="cp-item-sub">重装NIC驱动 / 清空Winsock与路由表</span>
+          </div>
+          <span class="layer-pill l7">全栈重置</span>
+        </button>
+      </div>
+
+      <div class="cp-detail-card" id="cp-detail-container">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2 ==================== -->
+  <section id="tab2" class="tab-panel">
+    <div class="sec-intro">
+      <h2>动手调参：亲眼看看填错 IP、掩码、网关和 DNS 会发生什么</h2>
+      <p>在左侧经典 Windows 属性弹窗里切换模式或修改数值（也可以直接点下方的预设故障场景），右侧会实时计算网络号并诊断协议栈行为。</p>
+    </div>
+
+    <div class="sim-layout">
+      <!-- Left: Windows Dialog -->
+      <div>
+        <div class="win-dialog">
+          <div class="win-titlebar">
+            <span>Internet 协议版本 4 (TCP/IPv4) 属性</span>
+            <span style="color:#888;">✕</span>
+          </div>
+          <div class="win-body">
+            <p style="margin-bottom:10px; color:#333;">如果网络支持此功能，则可以获取自动指派的 IP 设置。否则，你需要从网络系统管理员处获得适当的 IP 设置。</p>
+
+            <div class="win-group">
+              <label class="win-radio-row">
+                <input type="radio" name="ipmode" value="dhcp" onchange="toggleIpMode()"> 自动获得 IP 地址(O)
+              </label>
+              <label class="win-radio-row">
+                <input type="radio" name="ipmode" value="static" checked onchange="toggleIpMode()"> 使用下面的 IP 地址(S):
+              </label>
+
+              <div class="win-field-row">
+                <label>IP 地址(I):</label>
+                <input type="text" id="in-ip" class="win-input" value="192.168.1.105" oninput="runDiagnosis()">
+              </div>
+              <div class="win-field-row">
+                <label>子网掩码(U):</label>
+                <input type="text" id="in-mask" class="win-input" value="255.255.255.0" oninput="runDiagnosis()">
+              </div>
+              <div class="win-field-row">
+                <label>默认网关(D):</label>
+                <input type="text" id="in-gw" class="win-input" value="192.168.1.1" oninput="runDiagnosis()">
+              </div>
+            </div>
+
+            <div class="win-group">
+              <label class="win-radio-row">
+                <input type="radio" name="dnsmode" value="auto" onchange="toggleDnsMode()"> 自动获得 DNS 服务器地址(B)
+              </label>
+              <label class="win-radio-row">
+                <input type="radio" name="dnsmode" value="manual" checked onchange="toggleDnsMode()"> 使用下面的 DNS 服务器地址(E):
+              </label>
+
+              <div class="win-field-row">
+                <label>首选 DNS 服务器(P):</label>
+                <input type="text" id="in-dns1" class="win-input" value="223.5.5.5" oninput="runDiagnosis()">
+              </div>
+              <div class="win-field-row">
+                <label>备用 DNS 服务器(A):</label>
+                <input type="text" id="in-dns2" class="win-input" value="8.8.8.8" oninput="runDiagnosis()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-bottom:6px;">一键加载经典教学/排障场景：</div>
+          <div class="win-presets">
+            <button class="preset-btn" onclick="applyPreset('normal')">正常家庭Wi-Fi上网</button>
+            <button class="preset-btn" onclick="applyPreset('qq_ok_web_fail')">“能登QQ但打不开网页”</button>
+            <button class="preset-btn" onclick="applyPreset('wrong_gw')">网关与本机不在同网段</button>
+            <button class="preset-btn" onclick="applyPreset('apipa')">DHCP失败 (169.254.x.x)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Diagnosis Result -->
+      <div class="diag-panel" id="diag-output">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3 ==================== -->
+  <section id="tab3" class="tab-panel">
+    <div class="sec-intro">
+      <h2>为什么控制面板里冒出来好几个“虚拟网卡”？</h2>
+      <p>打开 <code>ncpa.cpl</code> 时，除了你的物理无线网卡（WLAN）和有线网卡（Ethernet），通常还会看到几个软件虚拟出来的网卡。它们各自承担着不同的协议栈接管任务。</p>
+    </div>
+
+    <div class="adapter-cards">
+      <div class="ad-card">
+        <span class="ad-tag" style="background:#dbeafe; color:#1e40af;">物理硬件层 L1+L2</span>
+        <h3>WLAN / 以太网 (Intel / Realtek)</h3>
+        <p><strong>真身：</strong>主板上焊死的真实网卡芯片（NIC）。负责把操作系统的二进制帧调制成 Wi-Fi 电磁波或网线电信号发向路由器。</p>
+      </div>
+      <div class="ad-card">
+        <span class="ad-tag" style="background:#f3e8ff; color:#6b21a8;">虚拟化网桥 L2</span>
+        <h3>VMware Network Adapter (VMnet1 / VMnet8)</h3>
+        <p><strong>真身：</strong>虚拟机软件在宿主 Windows 里虚拟出的交换机端口。<code>VMnet8</code> 工作在 <strong>NAT 模式</strong>，让虚拟机借用你主机的 IP 上网。</p>
+      </div>
+      <div class="ad-card">
+        <span class="ad-tag" style="background:#dcfce7; color:#166534;">三层虚拟网卡 L3 TUN</span>
+        <h3>Clash / Mihomo / VPN 虚拟网卡 (TUN 模式)</h3>
+        <p><strong>真身：</strong>在操作系统内核网络层注册的一块虚拟网卡。开启 TUN 模式后，Windows 路由表会把默认路由指向它，直接接管所有应用的 IP 数据包。</p>
+      </div>
+      <div class="ad-card">
+        <span class="ad-tag" style="background:#fef3c7; color:#92400e;">内部逻辑接口 L3</span>
+        <h3>Loopback 本地回环接口 (127.0.0.1)</h3>
+        <p><strong>真身：</strong>操作系统纯软件模拟的内部短路通道（在控制面板默认隐藏）。数据发往 <code>127.0.0.1</code> 不会经过任何物理网卡，直接在内存里绕回本机。</p>
+      </div>
+    </div>
+
+    <div class="svg-wrapper">
+      <h3 style="font-size:16px; margin-bottom:12px;">图解：普通代理（系统代理端口） vs 虚拟网卡（TUN 模式）流量路径对比</h3>
+      <svg viewBox="0 0 920 330" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Microsoft YaHei', sans-serif;">
+        <defs>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+          </marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+          </marker>
+        </defs>
+
+        <!-- Background Divider -->
+        <rect x="10" y="10" width="435" height="310" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+        <rect x="475" y="10" width="435" height="310" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+
+        <!-- Left Title -->
+        <text x="227" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">模式 A：系统代理 (Windows 设置 → 代理)</text>
+        <text x="227" y="56" text-anchor="middle" font-size="11" fill="#64748b">应用层接管：仅支持读取系统代理设置的软件（如 Chrome）</text>
+
+        <!-- Left Nodes -->
+        <rect x="45" y="80" width="140" height="46" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="115" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">Chrome 浏览器</text>
+        <text x="115" y="116" text-anchor="middle" font-size="10" fill="#3b82f6">主动读取 127.0.0.1:7890</text>
+
+        <rect x="255" y="80" width="150" height="46" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-dasharray="4,3"/>
+        <text x="330" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">命令行 / 某些游戏</text>
+        <text x="330" y="116" text-anchor="middle" font-size="10" fill="#b91c1c">无视系统代理，直接直连</text>
+
+        <rect x="45" y="168" width="140" height="48" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+        <text x="115" y="189" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">本地代理进程</text>
+        <text x="115" y="205" text-anchor="middle" font-size="10" fill="#b45309">监听环回端口 127.0.0.1</text>
+
+        <rect x="130" y="254" width="195" height="44" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+        <text x="227" y="274" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">物理网卡 (WLAN)</text>
+        <text x="227" y="290" text-anchor="middle" font-size="10" fill="#475569">封装 MAC 帧发往路由器</text>
+
+        <!-- Left Arrows -->
+        <line x1="115" y1="126" x2="115" y2="162" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+        <line x1="115" y1="216" x2="185" y2="250" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+        <line x1="330" y1="126" x2="275" y2="250" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+        <!-- Right Title -->
+        <text x="692" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">模式 B：TUN 虚拟网卡 (控制面板可见)</text>
+        <text x="692" y="56" text-anchor="middle" font-size="11" fill="#64748b">网络层接管：修改内核路由表，拦截全机所有 IP 数据包</text>
+
+        <!-- Right Nodes -->
+        <rect x="520" y="80" width="345" height="42" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="692" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">所有应用程序 (浏览器 / 终端 / 游戏)</text>
+
+        <rect x="520" y="158" width="345" height="54" rx="8" fill="#dcfce7" stroke="#10b981" stroke-width="2"/>
+        <text x="692" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">TUN 虚拟网卡 (跃点数 Metric 极小)</text>
+        <text x="692" y="198" text-anchor="middle" font-size="11" fill="#047857">Windows 路由表优先把全部 IP 包灌入此虚拟网卡</text>
+
+        <rect x="565" y="254" width="255" height="44" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+        <text x="692" y="274" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">物理网卡 (WLAN)</text>
+        <text x="692" y="290" text-anchor="middle" font-size="10" fill="#475569">加密封装后发往物理网关</text>
+
+        <!-- Right Arrows -->
+        <line x1="692" y1="122" x2="692" y2="152" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)"/>
+        <line x1="692" y1="212" x2="692" y2="248" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4 ==================== -->
+  <section id="tab4" class="tab-panel">
+    <div class="sec-intro">
+      <h2>结合协议栈原理，秒杀常见电脑网络故障</h2>
+      <p>点击选项检验一下：当你遇到真实电脑网络异常时，能不能一眼定位是哪一层的配置出了问题？</p>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">1. 室友的电脑在宿舍连着同一台路由器，突然出现“QQ 聊天和发文件完全正常，但浏览器打不开任何网页”。打开控制面板的 IPv4 属性，最可能发现哪一项填错了？</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">A. 子网掩码填成了 255.255.0.0</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, true, 'q1')">B. 首选 DNS 服务器地址填错或失效</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, false, 'q1')">C. 网卡的 MAC 地址发生了冲突</button>
+      </div>
+      <div class="quiz-exp" id="q1">
+        <strong>解析：</strong>QQ 登录服务器主要直接连接缓存的服务器 IP 地址，不完全依赖实时域名解析；而浏览器访问网页必须先向 <strong>DNS 服务器（UDP 53 端口）</strong> 查询域名对应的 IP。DNS 填错会导致“IP 层通畅但域名无法解析”。
+      </div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">2. 你在命令行执行 <code>ipconfig</code>，发现无线网卡的 IPv4 地址变成了 <code>169.254.83.12</code>，子网掩码 <code>255.255.0.0</code>，且默认网关为空。这说明协议栈的哪个环节失败了？</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="checkQuiz(this, true, 'q2')">A. DHCP 自动获取 IP 失败，操作系统触发了 APIPA 自动专用 IP 寻址</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">B. 路由器开启了 IPv6 隧道转换</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, false, 'q2')">C. 物理层网线水晶头接触不良导致速率降为 10Mbps</button>
+      </div>
+      <div class="quiz-exp" id="q2">
+        <strong>解析：</strong><code>169.254.0.0/16</code> 是微软和 IANA 保留的链路本地地址段（APIPA）。当主机设为“自动获得 IP”但广播发出的 DHCP Discover 报文迟迟收不到路由器回复时，Windows 就会给自己临时分配一个 <code>169.254.x.x</code> 地址。
+      </div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">3. 电脑能正常 <code>ping</code> 通局域网里的另一台电脑 <code>192.168.1.20</code>，也能 <code>ping</code> 通默认网关 <code>192.168.1.1</code>，但就是无法访问任何外网（比如 <code>ping 223.5.5.5</code> 超时）。最可能的原因是？</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">A. 本机网卡驱动损坏</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, true, 'q3')">B. 网卡属性里漏填了“默认网关”，或路由器上层光猫/WAN口断网</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, false, 'q3')">C. ARP 缓存表已满</button>
+      </div>
+      <div class="quiz-exp" id="q3">
+        <strong>解析：</strong>局域网内部互通说明 L1 物理层、L2 链路层和 ARP 协议完全正常；但发往外网的数据包必须依靠<strong>默认网关</strong>转发。如果本机没填默认网关，操作系统查路由表时不知道把外网包交给谁，就会直接丢弃并提示“传输失败”。
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Tab switching
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Tab 1 Data
+  const cpData = {
+    adapter: {
+      title: "更改适配器设置 (网络连接)",
+      layer: "L1 物理层 + L2 数据链路层",
+      badgeClass: "l1",
+      path: "控制面板 → 网络和 Internet → 网络和共享中心 → 更改适配器设置 (Win+R 输入 ncpa.cpl)",
+      what: "展示当前操作系统内核识别到的所有<strong>物理网卡（NIC）</strong>和<strong>虚拟网卡</strong>。右键点击“禁用”相当于在软件层面切断该网卡的电源与中断响应，内核路由表会立刻删除所有经过该接口的路由条目。",
+      mapping: [
+        "<strong>以太网 / WLAN：</strong>对应真实硬件网卡。图标上打红叉（×）表示<strong>L1 物理层未连通</strong>（网线没插好或 Wi-Fi 未关联）。",
+        "<strong>诊断（修复）：</strong>Windows 自动执行的标准排障脚本——本质上是依次重置网卡驱动、释放并重新发起 DHCP 租约、清空 ARP 缓存和 DNS 缓存。"
+      ],
+      cmd: "# 对应命令行等价操作：
+ipconfig /release   # 释放当前 DHCP 租来的 IP
+ipconfig /renew     # 重新发送 DHCP Discover 广播要新 IP"
+    },
+    status: {
+      title: "WLAN / 以太网“状态”与“详细信息”",
+      layer: "L2 数据链路层 + L3 网络层",
+      badgeClass: "l2",
+      path: "ncpa.cpl → 双击已连接的网卡 → 点击“详细信息(E)...”",
+      what: "这是排查网络问题最有用的只读仪表盘，直接把协议栈第 1 层到第 7 层的实时运行参数摊开给你看。",
+      mapping: [
+        "<strong>速度 (Speed)：</strong>如 <code>1.0 Gbps</code> 或 <code>866.7 Mbps</code>，这是<strong>L1 物理层</strong>两端协商出的链路带宽（决定发送时延）。",
+        "<strong>物理地址 (Physical Address)：</strong>如 <code>A4-B1-C2-3D-4E-5F</code>，烧录在网卡 ROM 里的 48 位 <strong>L2 MAC 地址</strong>。",
+        "<strong>IPv4 地址与默认网关：</strong><strong>L3 网络层</strong>核心三元组，决定本机所在子网以及跨网段出口。",
+        "<strong>租约获得时间 / 过期时间：</strong>体现 <strong>DHCP 协议（应用层基于 UDP）</strong> 的动态分配机制，租期过半时主机会自动发单播续租。"
+      ],
+      cmd: "# 命令行查看完整详细信息：
+ipconfig /all"
+    },
+    ipv4: {
+      title: "Internet 协议版本 4 (TCP/IPv4) 属性",
+      layer: "L3 网络层核心参数 + L7 DNS 配置",
+      badgeClass: "l3",
+      path: "网卡属性 → 双击“Internet 协议版本 4 (TCP/IPv4)”",
+      what: "手动配置本机接入互联网的三层身份信息。只要你选了“使用下面的 IP 地址”，就相当于关闭了本机的 DHCP 客户端，一切参数由你全权负责。",
+      mapping: [
+        "<strong>IP 地址 + 子网掩码：</strong>两者做按位与（AND）运算得出<strong>网络号</strong>，用来判断目标主机是不是同一个局域网的邻居。",
+        "<strong>默认网关 (Default Gateway)：</strong>本机路由表里 <code>0.0.0.0/0</code>（默认路由）的<strong>下一跳 IP 地址</strong>，通常就是你家路由器的 LAN 口地址。",
+        "<strong>首选/备用 DNS 服务器：</strong>属于 <strong>L7 应用层</strong> 配置，告诉操作系统把域名解析请求（UDP 53 端口）发往哪台 DNS 服务器。"
+      ],
+      cmd: "# 查看这些参数最终写入内核的路由表：
+route print -4"
+    },
+    nic_adv: {
+      title: "网卡“配置” → 高级硬件参数",
+      layer: "L1 物理层调制 + L2 帧格式控制",
+      badgeClass: "l1",
+      path: "网卡属性 → 点击右上角“配置(C)...” → 切换到“高级”选项卡",
+      what: "直接修改网卡驱动程序传递给网卡芯片（NIC）寄存器的底层参数，属于计网第 2 章和第 3 章的硬核物理/链路层控制。",
+      mapping: [
+        "<strong>连接速度和双工模式 (Speed & Duplex)：</strong>对应第 2 章的<strong>全双工 / 半双工</strong>与信道速率协商（通常保持“自动协商”）。",
+        "<strong>网络地址 (Network Address / Locally Administered Address)：</strong>允许软件覆写网卡的 <strong>MAC 地址</strong>（校园网绑定 MAC 认证时常用）。",
+        "<strong>巨型帧 (Jumbo Packet)：</strong>把以太网默认的 <strong>MTU = 1500 字节</strong> 强行扩大到 4088 或 9014 字节，减少大文件传输时的帧头开销。"
+      ],
+      cmd: "# 查看当前各网卡接口的 MTU 值：
+netsh interface ipv4 show subinterfaces"
+    },
+    proxy: {
+      title: "Windows 设置 → 代理 (Proxy)",
+      layer: "L4 传输层端口 + L7 应用层转发",
+      badgeClass: "l4",
+      path: "Win+I 打开设置 → 网络和 Internet → 代理",
+      what: "配置操作系统级的应用层代理规则。注意：它<strong>不会修改底层路由表</strong>，只是把代理服务器地址写入 Windows 注册表，供浏览器等支持系统代理的软件读取。",
+      mapping: [
+        "<strong>使用设置脚本 (PAC)：</strong>通过一段 JavaScript 函数动态决定哪些域名直连、哪些走代理。",
+        "<strong>手动设置代理（如 127.0.0.1 : 7890）：</strong>让浏览器把 HTTP/HTTPS 请求先通过 <strong>L4 本地回环 TCP 端口</strong> 交给本机运行的代理软件，再由代理软件转发出去。"
+      ],
+      cmd: "# 查看本机正在监听的代理端口（如 7890）：
+netstat -ano | findstr 7890"
+    },
+    firewall: {
+      title: "Windows Defender 防火墙",
+      layer: "L3 IP 过滤 + L4 端口号状态检测",
+      badgeClass: "l4",
+      path: "控制面板 → 系统和安全 → Windows Defender 防火墙 → 高级设置",
+      what: "嵌入在 Windows 网络栈里的<strong>状态检测包过滤器</strong>，在数据包交给应用程序之前，检查它的源/目的 IP、协议类型（TCP/UDP/ICMP）以及端口号。",
+      mapping: [
+        "<strong>公用网络 vs 专用网络：</strong>连咖啡厅 Wi-Fi 时选“公用”，防火墙会自动拦截所有主动连入的入站连接（比如默认拦截外来的 <code>ping</code> ICMP 回显请求）。",
+        "<strong>入站/出站规则：</strong>比如你用 Python 写了一个监听 <code>8080</code> 端口的 Web 服务器，想让局域网同学访问，就必须在防火墙放行 TCP 8080 入站。"
+      ],
+      cmd: "# 命令行查看防火墙状态：
+netsh advfirewall show allprofiles state"
+    },
+    reset: {
+      title: "高级网络设置 → 网络重置",
+      layer: "全协议栈（驱动 + 注册表 + 缓存）清空重建",
+      badgeClass: "l7",
+      path: "Win+I 打开设置 → 网络和 Internet → 高级网络设置 → 网络重置",
+      what: "当折腾虚拟机、VPN 或修改系统配置把网络彻底搞瘫痪时的终极恢复按钮。",
+      mapping: [
+        "卸载并重新安装所有物理和虚拟网卡驱动程序（重建 L1/L2 接口）；",
+        "清空自定义路由表、重置 TCP/IP 协议栈注册表参数（重建 L3/L4 状态）；",
+        "重置 Winsock 目录（Socket 编程接口底层库）。"
+      ],
+      cmd: "# 不重启电脑也能手动执行的轻量级网络重置三连：
+netsh winsock reset
+netsh int ip reset
+ipconfig /flushdns"
+    }
+  };
+
+  function selectCpItem(key, btn) {
+    document.querySelectorAll('.cp-item').forEach(i => i.classList.remove('active'));
+    btn.classList.add('active');
+    const item = cpData[key];
+    const container = document.getElementById('cp-detail-container');
+    container.innerHTML = `
+      <div class="cp-header">
+        <div>
+          <h3>${item.title}</h3>
+          <div class="cp-path">${item.path}</div>
+        </div>
+        <span class="layer-pill ${item.badgeClass}" style="font-size:12px; padding:4px 10px;">${item.layer}</span>
+      </div>
+      <div class="info-block">
+        <h4>核心作用（大白话）</h4>
+        <p>${item.what}</p>
+      </div>
+      <div class="info-block">
+        <h4>对应 408 计网原理拆解</h4>
+        <ul>
+          ${item.mapping.map(m => `<li>${m}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="info-block" style="margin-bottom:0;">
+        <h4>底层 PowerShell / CMD 验证命令</h4>
+        <pre class="cmd-box">${item.cmd}</pre>
+      </div>
+    `;
+  }
+
+  // Initialize Tab 1
+  selectCpItem('adapter', document.querySelector('.cp-item'));
+
+  // Tab 2: IPv4 Simulator Logic
+  function parseIp(str) {
+    const parts = str.trim().split('.');
+    if (parts.length !== 4) return null;
+    const nums = parts.map(p => {
+      if (!/^\d+$/.test(p)) return -1;
+      const n = Number(p);
+      return (n >= 0 && n <= 255) ? n : -1;
+    });
+    if (nums.includes(-1)) return null;
+    return nums;
+  }
+
+  function isValidMask(nums) {
+    if (!nums) return false;
+    const bin = nums.map(n => n.toString(2).padStart(8, '0')).join('');
+    return /^1+0+$/.test(bin);
+  }
+
+  function cidrCount(nums) {
+    const bin = nums.map(n => n.toString(2).padStart(8, '0')).join('');
+    return (bin.match(/1/g) || []).length;
+  }
+
+  function toggleIpMode() {
+    const isDhcp = document.querySelector('input[name="ipmode"]:checked').value === 'dhcp';
+    document.getElementById('in-ip').disabled = isDhcp;
+    document.getElementById('in-mask').disabled = isDhcp;
+    document.getElementById('in-gw').disabled = isDhcp;
+    if (isDhcp) {
+      document.getElementById('in-ip').value = '192.168.1.108';
+      document.getElementById('in-mask').value = '255.255.255.0';
+      document.getElementById('in-gw').value = '192.168.1.1';
+    }
+    runDiagnosis();
+  }
+
+  function toggleDnsMode() {
+    const isAuto = document.querySelector('input[name="dnsmode"]:checked').value === 'auto';
+    document.getElementById('in-dns1').disabled = isAuto;
+    document.getElementById('in-dns2').disabled = isAuto;
+    if (isAuto) {
+      document.getElementById('in-dns1').value = '192.168.1.1';
+      document.getElementById('in-dns2').value = '';
+    }
+    runDiagnosis();
+  }
+
+  function applyPreset(type) {
+    if (type === 'normal') {
+      document.querySelector('input[name="ipmode"][value="static"]').checked = true;
+      document.querySelector('input[name="dnsmode"][value="manual"]').checked = true;
+      toggleIpMode(); toggleDnsMode();
+      document.getElementById('in-ip').value = '192.168.1.105';
+      document.getElementById('in-mask').value = '255.255.255.0';
+      document.getElementById('in-gw').value = '192.168.1.1';
+      document.getElementById('in-dns1').value = '223.5.5.5';
+      document.getElementById('in-dns2').value = '8.8.8.8';
+    } else if (type === 'qq_ok_web_fail') {
+      document.querySelector('input[name="ipmode"][value="static"]').checked = true;
+      document.querySelector('input[name="dnsmode"][value="manual"]').checked = true;
+      toggleIpMode(); toggleDnsMode();
+      document.getElementById('in-ip').value = '192.168.1.105';
+      document.getElementById('in-mask').value = '255.255.255.0';
+      document.getElementById('in-gw').value = '192.168.1.1';
+      document.getElementById('in-dns1').value = '123.123.123.123';
+      document.getElementById('in-dns2').value = '';
+    } else if (type === 'wrong_gw') {
+      document.querySelector('input[name="ipmode"][value="static"]').checked = true;
+      document.querySelector('input[name="dnsmode"][value="manual"]').checked = true;
+      toggleIpMode(); toggleDnsMode();
+      document.getElementById('in-ip').value = '192.168.1.105';
+      document.getElementById('in-mask').value = '255.255.255.0';
+      document.getElementById('in-gw').value = '192.168.2.1';
+      document.getElementById('in-dns1').value = '223.5.5.5';
+    } else if (type === 'apipa') {
+      document.querySelector('input[name="ipmode"][value="static"]').checked = true;
+      document.querySelector('input[name="dnsmode"][value="auto"]').checked = true;
+      toggleIpMode(); toggleDnsMode();
+      document.getElementById('in-ip').value = '169.254.42.19';
+      document.getElementById('in-mask').value = '255.255.0.0';
+      document.getElementById('in-gw').value = '';
+      document.getElementById('in-dns1').value = '';
+    }
+    runDiagnosis();
+  }
+
+  function runDiagnosis() {
+    const ipStr = document.getElementById('in-ip').value;
+    const maskStr = document.getElementById('in-mask').value;
+    const gwStr = document.getElementById('in-gw').value;
+    const dns1Str = document.getElementById('in-dns1').value;
+    const isDhcp = document.querySelector('input[name="ipmode"]:checked').value === 'dhcp';
+
+    const ip = parseIp(ipStr);
+    const mask = parseIp(maskStr);
+    const gw = gwStr.trim() === '' ? null : parseIp(gwStr);
+    const dns1 = dns1Str.trim() === '' ? null : parseIp(dns1Str);
+
+    const out = document.getElementById('diag-output');
+
+    if (!ip || !mask || !isValidMask(mask)) {
+      out.innerHTML = `
+        <div class="status-banner err">
+          <h4>配置语法错误：IP 地址或子网掩码格式不合法</h4>
+          <p>请检查输入是否为合法的 4 段十进制点分表示（0~255），且子网掩码的二进制必须是连续的 1 后跟连续的 0。</p>
+        </div>
+      `;
+      return;
+    }
+
+    const net = ip.map((v, i) => v & mask[i]);
+    const host = ip.map((v, i) => v & (~mask[i] & 255));
+    const bcast = ip.map((v, i) => net[i] | (~mask[i] & 255));
+    const prefix = cidrCount(mask);
+
+    let gwNet = null;
+    let sameSubnet = false;
+    if (gw) {
+      gwNet = gw.map((v, i) => v & mask[i]);
+      sameSubnet = net.every((v, i) => v === gwNet[i]);
+    }
+
+    let statusClass = '';
+    let statusTitle = '协议栈全通：局域网与互联网均可正常访问';
+    let statusDesc = '本机网络号计算正常，默认网关位于同一子网，DNS 配置有效。';
+
+    if (ip[0] === 169 && ip[1] === 254) {
+      statusClass = 'err';
+      statusTitle = 'APIPA 链路本地地址状态（无外网连接）';
+      statusDesc = '当前处于 169.254.0.0/16 网段，说明主机向路由器请求 DHCP 失败。只能与同一物理交换机下同样获取失败的电脑通信，无法访问互联网。';
+    } else if (!gw) {
+      statusClass = 'warn';
+      statusTitle = '缺少默认网关：仅限局域网内通信，无法上外网';
+      statusDesc = '操作系统路由表中没有 0.0.0.0/0 默认路由。访问同子网邻居（ARP 直连）正常，但所有发往外网 IP 的数据包都会因找不到下一跳而被丢弃。';
+    } else if (!sameSubnet) {
+      statusClass = 'err';
+      statusTitle = '致命路由配置错误：默认网关与本机不在同一子网！';
+      statusDesc = `本机所在子网为 ${net.join('.')}/${prefix}，而默认网关 ${gw.join('.')} 属于 ${gwNet.join('.')}/${prefix}。主机无法通过 ARP 广播解析不同网段网关的 MAC 地址，数据包根本发不出网卡！`;
+    } else if (!dns1 || dns1Str === '123.123.123.123') {
+      statusClass = 'warn';
+      statusTitle = '经典故障：“能登 QQ / 能 Ping 通 IP，但打不开任何网页”';
+      statusDesc = '网络层（IP）与默认网关路由完全通畅，但首选 DNS 服务器未填写或不可达。浏览器输入域名时无法将其解析为 IP 地址，导致网页全部显示 ERR_NAME_NOT_RESOLVED。';
+    }
+
+    out.innerHTML = `
+      <div class="status-banner ${statusClass}">
+        <h4>${statusTitle}</h4>
+        <p>${statusDesc}</p>
+      </div>
+
+      <div class="calc-grid">
+        <div class="calc-card">
+          <div class="label">IP ∧ 掩码 = 所在子网网络号</div>
+          <div class="val" style="color:var(--primary);">${net.join('.')} /${prefix}</div>
+        </div>
+        <div class="calc-card">
+          <div class="label">本机主机号部分</div>
+          <div class="val">${host.join('.')}</div>
+        </div>
+        <div class="calc-card">
+          <div class="label">本子网直接广播地址</div>
+          <div class="val">${bcast.join('.')}</div>
+        </div>
+        <div class="calc-card">
+          <div class="label">网关同网段校验 (ARP 可达性)</div>
+          <div class="val" style="color:${gw && sameSubnet ? 'var(--success)' : 'var(--danger)'};">
+            ${!gw ? '未配置网关' : (sameSubnet ? '通过 (同一广播域)' : '失败 (跨网段不可达)')}
+          </div>
+        </div>
+      </div>
+
+      <div class="info-block" style="margin-bottom:0;">
+        <h4>此时操作系统内核生成的路由逻辑（模拟）</h4>
+        <ul>
+          <li><strong>1. 访问同网段主机（如 <code>${net[0]}.${net[1]}.${net[2]}.200</code>）：</strong>
+            本机用目标 IP 与掩码 <code>${mask.join('.')}</code> 相与，发现网络号同为 <code>${net.join('.')}</code> → <strong>直接走直连路由</strong>，发送 ARP 广播找对方 MAC 地址。</li>
+          <li><strong>2. 访问外网服务器（如 <code>223.5.5.5</code>）：</strong>
+            相与后网络号不同 → 查默认路由，准备发往默认网关 <code>${gw ? gw.join('.') : '无'}</code>（${gw && sameSubnet ? '先 ARP 解析网关 MAC，再将目的 IP 设为 223.5.5.5、目的 MAC 设为网关 MAC 发出' : '<span style="color:#ef4444;">路由不可达，直接丢包</span>'}）。</li>
+          <li><strong>3. 浏览器打开网页域名：</strong>
+            向首选 DNS <code>${dns1 ? dns1.join('.') : '未配置'}</code> 的 <strong>UDP 53 端口</strong> 发送查询报文（当前模式：${isDhcp ? '由路由器通过 DHCP 自动下发' : '手动静态指定'}）。</li>
+        </ul>
+      </div>
+    `;
+  }
+
+  runDiagnosis();
+
+  // Tab 4 Quiz Logic
+  function checkQuiz(btn, isCorrect, expId) {
+    const box = btn.parentElement;
+    box.querySelectorAll('.quiz-opt').forEach(b => {
+      b.classList.remove('correct', 'wrong');
+    });
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    document.getElementById(expId).style.display = 'block';
+  }
+</script>
+</body>
+</html>
